@@ -1,11 +1,14 @@
 import { TopBar } from "@/components/layout/TopBar";
+import { AskAi } from "@/components/sections/AskAi";
+import { Contact, Footer } from "@/components/sections/Contact";
+import { Faq } from "@/components/sections/Faq";
+import { Founders } from "@/components/sections/Founders";
 import { Hero } from "@/components/sections/Hero";
+import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
+import { Trailer } from "@/components/sections/Trailer";
+import { WhyUs } from "@/components/sections/WhyUs";
 import { Works } from "@/components/sections/Works";
-import { nav } from "@/content/site";
-
-/** Sections that still render a placeholder; removed one by one as they are built. */
-const built = new Set(["#home", "#works"]);
 
 export default function Home() {
   return (
@@ -15,18 +18,15 @@ export default function Home() {
         <Hero />
         <Services />
         <Works />
-        {nav
-          .filter((n) => !built.has(n.href))
-          .map((n) => (
-            <section
-              key={n.href}
-              id={n.href.slice(1)}
-              className="flex min-h-[90vh] items-center justify-center border-b border-line"
-            >
-              <h2 className="px-6 font-display text-4xl text-muted md:text-6xl">{n.label}</h2>
-            </section>
-          ))}
+        <Trailer />
+        <WhyUs />
+        <Founders />
+        <Process />
+        <Faq />
+        <AskAi />
+        <Contact />
       </main>
+      <Footer />
     </>
   );
 }
