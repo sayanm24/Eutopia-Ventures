@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { site } from "@/content/site";
 import { BookingProvider } from "@/components/booking/BookingContext";
+import { BookingModal } from "@/components/booking/BookingModal";
 import "./globals.css";
 
 const clash = localFont({
@@ -50,7 +51,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${clash.variable} ${satoshi.variable} ${jetbrains.variable} antialiased`}
     >
       <body className="min-h-dvh overflow-x-clip">
-        <BookingProvider>{children}</BookingProvider>
+        <BookingProvider>
+          {children}
+          <BookingModal />
+        </BookingProvider>
       </body>
     </html>
   );
