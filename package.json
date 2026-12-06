@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "encode:trailer": "node scripts/encode-trailer.mjs",
-    "test": "node --import ./tests/register.mjs --test tests/*.test.ts"
+    "test": "node --import ./tests/register.mjs --test tests/*.test.ts",
+    "admins:sync": "node --env-file=.env.local scripts/set-admin-claims.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
