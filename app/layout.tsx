@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { site } from "@/content/site";
 import { BookingProvider } from "@/components/booking/BookingContext";
 import { BookingModal } from "@/components/booking/BookingModal";
+import { MaintenanceBanner } from "@/components/layout/MaintenanceBanner";
 import "./globals.css";
 
 const clash = localFont({
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <BookingProvider>
           {children}
           <BookingModal />
+          <MaintenanceBanner />
         </BookingProvider>
       </body>
     </html>
