@@ -18,10 +18,10 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - `firestore.rules` + `firestore.indexes.json` — access rules · `lib/firebase/{client,admin}.ts`
 - `scripts/set-admin-claims.mjs` — admin claim from `ADMIN_EMAILS` · `scripts/encode-trailer.mjs`
 
-## Status — milestone 0: plan approved? (waiting for OK)
-- [ ] 1 Scaffold: Next+TS+Tailwind+FM, fonts (Clash/Satoshi/JetBrains, next/font/local), tokens, grain, `content/site.ts`, git init
-- [ ] 2 Brand: EU monogram redrawn as SVG + gold foil gradient + hover sheen
-- [ ] 3 Glass top bar (blur, gold hairline, shrink on scroll, active link, status pill, Let's talk)
+## Status — milestone 1: public site (pieces 1-13)
+- [x] 1 Scaffold: Next+TS+Tailwind+FM, fonts (Clash/Satoshi/JetBrains, next/font/local), tokens, grain, `content/site.ts`, git init
+- [x] 2 Brand: EU monogram redrawn as SVG + gold foil gradient + hover sheen
+- [x] 3 Glass top bar (blur, gold hairline, shrink on scroll, active link, status pill, Let's talk)
 - [ ] 4 Hero: SVG night studio, Sayan + Debanjan from behind, monitor + PC tower, wall logo, idle anims
 - [ ] 5 Services strip
 - [ ] 6 Selected Works: sticky stacking cards (SkyHaze, Fandom Fest, EUTOPIA Chat, Portfolio Maker)
@@ -41,7 +41,7 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - [ ] 20 README, reduced-motion audit, Lighthouse 90+ pass, final integration check
 
 ## Next steps
-Get OK on plan + open questions, then piece 1.
+Piece 4: hero studio scene (SVG). Then 5-13.
 
 ## Gotchas
 - No clean logo file: only the foil mockup photo. `Downloads/FINAL_LOGO.png` is an unrelated (INTI) logo. → redraw EU monogram as SVG.
@@ -51,3 +51,6 @@ Get OK on plan + open questions, then piece 1.
 - Inspired by cosmos.studio structure only; own fonts, colours and copy.
 - Backend switched Supabase → Firebase (user's choice, 2026-12-06). "RLS" requirement = Firestore Security Rules. API routes run on Vercel, so no Cloud Functions / Blaze plan needed.
 - Content answers (Q&A PDF, 2026-12-06): email team.eutopiaventures@gmail.com; no domain yet; SkyHaze Live 2026 (YouTube free / Spotify Premium on request); Fandom Fest + Chat in development, Portfolio Maker planning; years/one-liners TODO. Sayan: linkedin.com/in/sayanm24, github.com/sayanm24, instagram.com/sayanm.24. Debanjan: no links yet. Looks: Debanjan short hair; Sayan medium-long with fade.
+- Next 16.5: `cacheComponents` on by default (dynamic data needs Suspense); read `node_modules/next/dist/docs/` before using new APIs (AGENTS.md). Tailwind v4: tokens in `app/globals.css` `@theme`, custom `@utility` (text-foil, sheen, hairline, eyebrow).
+- Fontshare FFL: self-hosting on our own site is OK; NOT OK to offer these fonts inside a product to third parties (matters for Portfolio Maker).
+- Screenshots: puppeteer-core + installed Chrome (scratchpad `shot.js`); in Git Bash set MSYS_NO_PATHCONV=1 and pass C:/ paths.
