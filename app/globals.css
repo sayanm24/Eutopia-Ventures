@@ -172,3 +172,18 @@ body::before {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Logo sheen sweep (SVG rect inside LogoMark) */
+.logo-sheen {
+  transform: skewX(-20deg) translateX(0);
+  opacity: 0;
+}
+.group:hover .logo-sheen,
+.group:focus-visible .logo-sheen {
+  animation: logo-sheen 1.3s var(--ease-silk);
+}
+@keyframes logo-sheen {
+  0% { opacity: 0; transform: skewX(-20deg) translateX(0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: skewX(-20deg) translateX(420px); }
+}
