@@ -1,0 +1,53 @@
+# EUTOPIA VENTURES site — Brief
+## What it is
+Marketing site + founder booking flow + admin panel for EUTOPIA VENTURES (Kolkata digital-product studio).
+Next.js (App Router) · TypeScript · Tailwind · Framer Motion · Firebase (Auth + Firestore) · Resend · Vercel. Black + gold foil identity.
+
+## How to run
+(after scaffold) `npm i` · `cp .env.example .env.local` · `npm run dev` · `npm run encode:trailer` (ffmpeg-static)
+DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `firebase deploy --only firestore`), run `npm run admins:sync` to set admin claims.
+
+## Key files (planned)
+- `content/site.ts` — ALL editable content (works, FAQ, founders, links, email, process, services)
+- `app/(site)/page.tsx` — landing; `components/sections/*` — one file per section
+- `components/hero/StudioScene.tsx` — layered SVG night studio, 2 founders
+- `components/booking/*` — Let's talk modal (3 steps); `app/book/page.tsx` mobile
+- `app/api/bookings/*`, `lib/slots.ts` — slot calc, booking insert, Resend emails, calendar hook
+- `app/admin/*` — login, bookings, availability, content (read-only), maintenance toggle
+- `middleware.ts` — maintenance gate (cached flag, admin bypass, /admin always reachable)
+- `firestore.rules` + `firestore.indexes.json` — access rules · `lib/firebase/{client,admin}.ts`
+- `scripts/set-admin-claims.mjs` — admin claim from `ADMIN_EMAILS` · `scripts/encode-trailer.mjs`
+
+## Status — milestone 0: plan approved? (waiting for OK)
+- [ ] 1 Scaffold: Next+TS+Tailwind+FM, fonts (Clash/Satoshi/JetBrains, next/font/local), tokens, grain, `content/site.ts`, git init
+- [ ] 2 Brand: EU monogram redrawn as SVG + gold foil gradient + hover sheen
+- [ ] 3 Glass top bar (blur, gold hairline, shrink on scroll, active link, status pill, Let's talk)
+- [ ] 4 Hero: SVG night studio, Sayan + Debanjan from behind, monitor + PC tower, wall logo, idle anims
+- [ ] 5 Services strip
+- [ ] 6 Selected Works: sticky stacking cards (SkyHaze, Fandom Fest, EUTOPIA Chat, Portfolio Maker)
+- [ ] 7 Trailer: H.264 faststart MP4 + WebM + poster, lazy muted loop, full player modal w/ sound
+- [ ] 8 Why us (4 real points)
+- [ ] 9 Process: week Gantt + project-type tabs
+- [ ] 10 Founders cards
+- [ ] 11 FAQ accordion (pricing = TODO)
+- [ ] 12 Ask your AI (verified prefill URLs, clipboard fallback)
+- [ ] 13 CTA + Footer (Kolkata clock large + visitor clock)
+- [ ] 14 Firebase: client + admin SDK, Firestore rules + indexes, `.env.example`
+- [ ] 15 Booking UI: founder → calendar/slots (IST + local) → details
+- [ ] 16 Booking API: availability → slots, booking doc id = founder+slot, created in a transaction (no double-booking), Resend to both, GCal hook stub
+- [ ] 17 Admin auth: Firebase Auth + session cookie, `ADMIN_EMAILS` allowlist → custom claim (server check + Firestore rules)
+- [ ] 18 Admin: bookings view/cancel, weekly hours, blocked dates, Meet link, content view
+- [ ] 19 Maintenance mode: middleware, branded page, toggle API (Firestore rules + server check), admin banner
+- [ ] 20 README, reduced-motion audit, Lighthouse 90+ pass, final integration check
+
+## Next steps
+Get OK on plan + open questions, then piece 1.
+
+## Gotchas
+- No clean logo file: only the foil mockup photo. `Downloads/FINAL_LOGO.png` is an unrelated (INTI) logo. → redraw EU monogram as SVG.
+- Trailer = SkyHaze product trailer, 99 s, 1080p30, 40 MB (`Downloads/EUTOPIA trailer v4.mp4`). ffmpeg not on PATH → use `ffmpeg-static` devDependency.
+- No fake content: no ratings/reviews/stats/awards; unknown facts stay out or are marked TODO in `content/site.ts`.
+- Commits as Sayan only, no co-author lines. Git identity not set globally → set repo-local. Don't push.
+- Inspired by cosmos.studio structure only; own fonts, colours and copy.
+- Backend switched Supabase → Firebase (user's choice, 2026-12-06). "RLS" requirement = Firestore Security Rules. API routes run on Vercel, so no Cloud Functions / Blaze plan needed.
+- Content answers (Q&A PDF, 2026-12-06): email team.eutopiaventures@gmail.com; no domain yet; SkyHaze Live 2026 (YouTube free / Spotify Premium on request); Fandom Fest + Chat in development, Portfolio Maker planning; years/one-liners TODO. Sayan: linkedin.com/in/sayanm24, github.com/sayanm24, instagram.com/sayanm.24. Debanjan: no links yet. Looks: Debanjan short hair; Sayan medium-long with fade.

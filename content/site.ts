@@ -1,0 +1,302 @@
+/**
+ * EUTOPIA VENTURES — all editable site content lives here.
+ * Rule: real facts only. No invented stats, reviews, logos or awards.
+ * `null` / TODO values are hidden or shown as placeholders until filled in.
+ */
+
+export type WorkStatus = "live" | "in-development" | "planning";
+export type FounderId = "debanjan" | "sayan";
+
+export interface Work {
+  id: string;
+  name: string;
+  oneLiner: string;
+  tags: string[];
+  status: WorkStatus;
+  year: number | null; // TODO when null
+  url: string | null;
+  /** Placeholder visual until real screenshots exist: two gradient stops. */
+  visual: { from: string; to: string; accent: string };
+}
+
+export interface Founder {
+  id: FounderId;
+  name: string;
+  firstName: string;
+  role: string;
+  bio: string | null; // TODO
+  photo: string | null; // path under /public, e.g. "/founders/sayan.jpg"
+  socials: { label: string; href: string }[];
+}
+
+export interface ProcessStep {
+  name: string;
+  /** 1-based week the step starts and ends in (inclusive). */
+  start: number;
+  end: number;
+  summary: string;
+  points: string[];
+  aiAccelerated?: boolean;
+  ongoing?: boolean;
+}
+
+export interface ProcessTrack {
+  id: string;
+  label: string;
+  weeks: number;
+  steps: ProcessStep[];
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+  todo?: boolean;
+}
+
+export const site = {
+  name: "EUTOPIA VENTURES",
+  shortName: "EUTOPIA",
+  description:
+    "EUTOPIA VENTURES is a founder-led studio in Kolkata, India. We design and build digital products: web apps, AI products and brands.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  email: "team.eutopiaventures@gmail.com",
+  phone: null as string | null, // hidden while null
+  domain: null as string | null, // TODO: buy a domain (needed for branded booking emails)
+  location: "Kolkata, India",
+  timeZone: "Asia/Kolkata",
+  status: "Open for projects",
+  socials: [] as { label: string; href: string }[], // TODO: company socials
+} as const;
+
+export const nav = [
+  { label: "Home", href: "#home" },
+  { label: "Works", href: "#works" },
+  { label: "About", href: "#about" },
+  { label: "Process", href: "#process" },
+  { label: "FAQ", href: "#faq" },
+  { label: "Contact", href: "#contact" },
+] as const;
+
+export const hero = {
+  eyebrow: "Founder-led product studio · Kolkata",
+  headline: "We design and build digital products, end to end.",
+  subtitle:
+    "Two founders who design and write the code: web apps, AI products and brands, from first sketch to shipped product.",
+} as const;
+
+export const services = [
+  "Product & UI/UX Design",
+  "Web Development",
+  "AI Products",
+  "Branding",
+] as const;
+
+export const works: Work[] = [
+  {
+    id: "skyhaze",
+    name: "SkyHaze",
+    oneLiner:
+      "A weather app that plays music matched to the sky: YouTube for everyone, Spotify Premium on request. Formerly EUTOPIA Weather.",
+    tags: ["Weather", "Music", "YouTube", "Spotify", "Vercel"],
+    status: "live",
+    year: 2026,
+    url: "https://eutopia-weather.vercel.app",
+    visual: { from: "#0E1A3A", to: "#2B4C8C", accent: "#F3D98E" },
+  },
+  {
+    id: "fandom-fest",
+    name: "Fandom Fest",
+    oneLiner: "TODO: one-line description.",
+    tags: [], // TODO
+    status: "in-development",
+    year: null,
+    url: null,
+    visual: { from: "#2A0F1F", to: "#6B1E3A", accent: "#F3D98E" },
+  },
+  {
+    id: "eutopia-chat",
+    name: "EUTOPIA Chat", // TODO: confirm final name
+    oneLiner: "A real-time chat app, like WhatsApp but more advanced.",
+    tags: ["Real-time", "Messaging"],
+    status: "in-development",
+    year: null,
+    url: null,
+    visual: { from: "#0B2420", to: "#1D5A4C", accent: "#F3D98E" },
+  },
+  {
+    id: "portfolio-maker",
+    name: "Portfolio Maker",
+    oneLiner: "Build a portfolio site in minutes.",
+    tags: ["Website builder"],
+    status: "planning",
+    year: null,
+    url: null,
+    visual: { from: "#231A0C", to: "#5C4318", accent: "#F3D98E" },
+  },
+];
+
+export const statusLabel: Record<WorkStatus, string> = {
+  live: "Live",
+  "in-development": "In development",
+  planning: "Planning",
+};
+
+export const trailer = {
+  title: "SkyHaze — product trailer",
+  mp4: "/media/trailer.mp4",
+  webm: "/media/trailer.webm",
+  preview: "/media/trailer-preview.mp4",
+  poster: "/media/trailer-poster.jpg",
+} as const;
+
+export const whyUs = [
+  {
+    title: "Founders who design and code",
+    body: "The people who design your product also build it. What you approve in the design is what ships.",
+  },
+  {
+    title: "Working prototypes, early",
+    body: "You click through a real coded prototype early in the project, not a static picture, and give feedback on your own devices.",
+  },
+  {
+    title: "Talk to the founders directly",
+    body: "No account managers in between. You speak with the two people who make the decisions and write the code.",
+  },
+  {
+    title: "Modern, AI-assisted workflow",
+    body: "We use AI tools to move faster on research, prototyping and code, and we review every result ourselves.",
+  },
+] as const;
+
+/** Typical plans per project type. TODO(founders): confirm week ranges. */
+export const processTracks: ProcessTrack[] = [
+  {
+    id: "product",
+    label: "Product & UI/UX",
+    weeks: 8,
+    steps: [
+      { name: "Discovery", start: 1, end: 1, summary: "We learn your goals, users and constraints, and agree on what success looks like.", points: ["Kick-off call with both founders", "Goals, users and scope written down", "Risks and open questions listed"] },
+      { name: "UX flows", start: 1, end: 2, summary: "We map the key journeys and screens before any visual polish.", points: ["User flows for the core tasks", "Wireframes you can comment on", "Agreed screen list"] },
+      { name: "Live prototype", start: 2, end: 5, summary: "A clickable, coded prototype that grows into the real frontend.", points: ["Real code, not a picture", "Feedback on your own devices", "Iterate weekly"], aiAccelerated: true },
+      { name: "UI & design system", start: 3, end: 6, summary: "Visual design and a reusable component system.", points: ["Typography, colour, components", "Responsive layouts", "Accessible by default"] },
+      { name: "Backend & integrations", start: 5, end: 7, summary: "Data, auth, payments and third-party APIs wired in.", points: ["Database and auth", "APIs and integrations", "Admin tools where needed"] },
+      { name: "QA & launch", start: 7, end: 8, summary: "Testing across devices, performance work and go-live.", points: ["Cross-device testing", "Performance and SEO checks", "Deploy and hand-over"] },
+      { name: "Support", start: 8, end: 8, summary: "We stay on for fixes and improvements after launch.", points: ["Bug fixes", "Iterations from real usage"], ongoing: true },
+    ],
+  },
+  {
+    id: "website",
+    label: "Website",
+    weeks: 5,
+    steps: [
+      { name: "Discovery", start: 1, end: 1, summary: "Goals, audience, content and references.", points: ["Kick-off call", "Sitemap and content plan"] },
+      { name: "UX flows", start: 1, end: 2, summary: "Page structure and wireframes.", points: ["Wireframes", "Content hierarchy"] },
+      { name: "Live prototype", start: 2, end: 3, summary: "A coded prototype of the key pages.", points: ["Real code in the browser", "Feedback on your devices"], aiAccelerated: true },
+      { name: "UI & design system", start: 2, end: 4, summary: "Visual design, motion and components.", points: ["Brand-fit visuals", "Motion and interactions"] },
+      { name: "Backend & integrations", start: 3, end: 4, summary: "CMS, forms, booking and analytics.", points: ["Editable content", "Forms and integrations"] },
+      { name: "QA & launch", start: 4, end: 5, summary: "Testing, performance and go-live.", points: ["Lighthouse and SEO checks", "Deploy"] },
+      { name: "Support", start: 5, end: 5, summary: "Fixes and updates after launch.", points: ["Content updates", "Fixes"], ongoing: true },
+    ],
+  },
+  {
+    id: "ai",
+    label: "AI product",
+    weeks: 8,
+    steps: [
+      { name: "Discovery", start: 1, end: 1, summary: "Which problem AI should solve, and how we will know it works.", points: ["Use cases and data", "Success criteria"] },
+      { name: "UX flows", start: 1, end: 2, summary: "How people will work with the AI, including failure cases.", points: ["Flows and edge cases", "Trust and feedback loops"] },
+      { name: "Live prototype", start: 2, end: 4, summary: "A working prototype with real model calls.", points: ["Real outputs early", "Prompt and model experiments"], aiAccelerated: true },
+      { name: "UI & design system", start: 3, end: 6, summary: "Interface and components for the product.", points: ["Responsive UI", "Accessible components"] },
+      { name: "Backend & integrations", start: 4, end: 7, summary: "Model pipeline, data, auth and evaluation.", points: ["APIs and storage", "Evaluation and guardrails"] },
+      { name: "QA & launch", start: 7, end: 8, summary: "Testing, monitoring and go-live.", points: ["Quality checks", "Deploy and monitor"] },
+      { name: "Support", start: 8, end: 8, summary: "Improve with real usage after launch.", points: ["Fixes", "Model and prompt updates"], ongoing: true },
+    ],
+  },
+  {
+    id: "branding",
+    label: "Branding",
+    weeks: 4,
+    steps: [
+      { name: "Discovery", start: 1, end: 1, summary: "Who you are, who you serve and how you want to feel.", points: ["Brand workshop", "References and competitors"] },
+      { name: "UX flows", start: 1, end: 1, summary: "Where the brand will live: site, product, social, print.", points: ["Touchpoint map"] },
+      { name: "Live prototype", start: 2, end: 2, summary: "Concepts shown in real contexts, not just on a white page.", points: ["Several directions to compare"], aiAccelerated: true },
+      { name: "UI & design system", start: 2, end: 3, summary: "Logo, type, colour and usage rules.", points: ["Identity system", "Brand guidelines"] },
+      { name: "Backend & integrations", start: 3, end: 3, summary: "Assets prepared for web, product and print.", points: ["Export kits", "Templates"] },
+      { name: "QA & launch", start: 3, end: 4, summary: "Final files and roll-out.", points: ["Final asset delivery"] },
+      { name: "Support", start: 4, end: 4, summary: "Help applying the brand afterwards.", points: ["Ongoing design help"], ongoing: true },
+    ],
+  },
+];
+
+export const founders: Founder[] = [
+  {
+    id: "debanjan",
+    name: "Debanjan Roy",
+    firstName: "Debanjan",
+    role: "Co-founder & CEO",
+    bio: null, // TODO
+    photo: null, // TODO: /public/founders/debanjan.jpg
+    socials: [], // TODO: no links yet
+  },
+  {
+    id: "sayan",
+    name: "Sayan Mahata",
+    firstName: "Sayan",
+    role: "Co-founder & CTO",
+    bio: null, // TODO
+    photo: null, // TODO: /public/founders/sayan.jpg
+    socials: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/sayanm24/" },
+      { label: "GitHub", href: "https://github.com/sayanm24" },
+      { label: "Instagram", href: "https://www.instagram.com/sayanm.24/" },
+    ],
+  },
+];
+
+export const faq: FaqItem[] = [
+  {
+    q: "What does EUTOPIA VENTURES do?",
+    a: "We design and build digital products: web apps, websites, AI products and brand identities. The same two founders handle research, design and code, so nothing gets lost between a designer and a developer.",
+  },
+  {
+    q: "How much does a project cost?",
+    a: "TODO: pricing answer.",
+    todo: true,
+  },
+  {
+    q: "How long does a project take?",
+    a: "It depends on scope. After the first call we send a week-by-week plan, like the one in our process section, so you know what happens when.",
+  },
+  {
+    q: "How do we start working together?",
+    a: "Book a free 30-minute call with one of the founders using “Let's talk”. We talk through what you need, why it matters and what success looks like, then follow up with a plan.",
+  },
+  {
+    q: "Who will I work with?",
+    a: "Directly with the founders, Debanjan and Sayan. There are no account managers in between.",
+  },
+  {
+    q: "Do you use AI in your work?",
+    a: "Yes. We use AI tools to speed up research, prototyping and coding. Every output is reviewed by us before it reaches you.",
+  },
+  {
+    q: "What happens after launch?",
+    a: "We stay available for fixes and improvements. The support scope is agreed up front in the proposal.",
+  },
+];
+
+export const askAi = {
+  prompt:
+    "Tell me about EUTOPIA VENTURES, the digital product studio from Kolkata, India, founded by Debanjan Roy and Sayan Mahata. What do they build, and what is it like to work with them?",
+} as const;
+
+export const cta = {
+  headline: "Start your project with EUTOPIA VENTURES",
+} as const;
+
+export const booking = {
+  durationMinutes: 30,
+  medium: "Google Meet",
+  intro:
+    "In this call we map out what you need, why it matters and what success looks like. By the end we'll both know the scope, and whether we're the right team for it.",
+} as const;
