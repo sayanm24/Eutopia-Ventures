@@ -1,5 +1,6 @@
 import { TopBar } from "@/components/layout/TopBar";
 import { Hero } from "@/components/sections/Hero";
+import { Services } from "@/components/sections/Services";
 import { nav } from "@/content/site";
 
 export default function Home() {
@@ -8,6 +9,7 @@ export default function Home() {
       <TopBar />
       <main>
         <Hero />
+        <Services />
         {nav.slice(1).map((n) => (
           <section
             key={n.href}

@@ -187,3 +187,17 @@ body::before {
   15% { opacity: 1; }
   100% { opacity: 0; transform: skewX(-20deg) translateX(420px); }
 }
+
+/* ---------- Services marquee ---------- */
+.services-marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.services-track {
+  animation: services-scroll 38s linear infinite;
+}
+@keyframes services-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
