@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MotionConfig } from "framer-motion";
 
 type BookingCtx = { isOpen: boolean; open: () => void; close: () => void };
 
@@ -19,7 +20,11 @@ export function BookingProvider({ children }: { children: React.ReactNode }) {
   const close = useCallback(() => setOpen(false), []);
 
   const value = useMemo(() => ({ isOpen, open, close }), [isOpen, open, close]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <Ctx.Provider value={value}>{children}</Ctx.Provider>
+    </MotionConfig>
+  );
 }
 
 export function useBooking() {

@@ -10,7 +10,8 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 ## Key files (planned)
 - `content/site.ts` — ALL editable content (works, FAQ, founders, links, email, process, services)
 - `app/(site)/page.tsx` — landing; `components/sections/*` — one file per section
-- `components/hero/StudioScene.tsx` — layered SVG night studio, 2 founders
+- `components/hero/StudioScene.tsx` (+ hero-scene.css) — SVG night studio, 3 parallax layers, idle CSS anims; founders are `<g transform>` groups
+- `components/ui/{Buttons,Clock}.tsx` — LetsTalkButton/FoilButton, useNow/TimeIn · `components/layout/TopBar.tsx`
 - `components/booking/*` — Let's talk modal (3 steps); `app/book/page.tsx` mobile
 - `app/api/bookings/*`, `lib/slots.ts` — slot calc, booking insert, Resend emails, calendar hook
 - `app/admin/*` — login, bookings, availability, content (read-only), maintenance toggle
@@ -22,7 +23,7 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - [x] 1 Scaffold: Next+TS+Tailwind+FM, fonts (Clash/Satoshi/JetBrains, next/font/local), tokens, grain, `content/site.ts`, git init
 - [x] 2 Brand: EU monogram redrawn as SVG + gold foil gradient + hover sheen
 - [x] 3 Glass top bar (blur, gold hairline, shrink on scroll, active link, status pill, Let's talk)
-- [ ] 4 Hero: SVG night studio, Sayan + Debanjan from behind, monitor + PC tower, wall logo, idle anims
+- [x] 4 Hero: SVG night studio, Sayan + Debanjan from behind, monitor + PC tower, wall logo, idle anims
 - [ ] 5 Services strip
 - [ ] 6 Selected Works: sticky stacking cards (SkyHaze, Fandom Fest, EUTOPIA Chat, Portfolio Maker)
 - [ ] 7 Trailer: H.264 faststart MP4 + WebM + poster, lazy muted loop, full player modal w/ sound
@@ -41,7 +42,7 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - [ ] 20 README, reduced-motion audit, Lighthouse 90+ pass, final integration check
 
 ## Next steps
-Piece 4: hero studio scene (SVG). Then 5-13.
+Piece 5 services strip, then 6 Selected Works (sticky stacking cards). Placeholder sections in app/page.tsx get replaced one by one.
 
 ## Gotchas
 - No clean logo file: only the foil mockup photo. `Downloads/FINAL_LOGO.png` is an unrelated (INTI) logo. → redraw EU monogram as SVG.
@@ -54,3 +55,4 @@ Piece 4: hero studio scene (SVG). Then 5-13.
 - Next 16.5: `cacheComponents` on by default (dynamic data needs Suspense); read `node_modules/next/dist/docs/` before using new APIs (AGENTS.md). Tailwind v4: tokens in `app/globals.css` `@theme`, custom `@utility` (text-foil, sheen, hairline, eyebrow).
 - Fontshare FFL: self-hosting on our own site is OK; NOT OK to offer these fonts inside a product to third parties (matters for Portfolio Maker).
 - Screenshots: puppeteer-core + installed Chrome (scratchpad `shot.js`); in Git Bash set MSYS_NO_PATHCONV=1 and pass C:/ paths.
+- SVG anim gotcha: only give `transform-box: fill-box` to animated classes; it breaks `rotate(a cx cy)` attributes elsewhere.
