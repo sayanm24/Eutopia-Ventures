@@ -24,8 +24,8 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - [x] 2 Brand: EU monogram redrawn as SVG + gold foil gradient + hover sheen
 - [x] 3 Glass top bar (blur, gold hairline, shrink on scroll, active link, status pill, Let's talk)
 - [x] 4 Hero: SVG night studio, Sayan + Debanjan from behind, monitor + PC tower, wall logo, idle anims
-- [ ] 5 Services strip
-- [ ] 6 Selected Works: sticky stacking cards (SkyHaze, Fandom Fest, EUTOPIA Chat, Portfolio Maker)
+- [x] 5 Services strip (foil marquee, static list under reduced motion)
+- [x] 6 Selected Works: sticky stacking cards (SkyHaze, Fandom Fest, EUTOPIA Chat, Portfolio Maker)
 - [ ] 7 Trailer: H.264 faststart MP4 + WebM + poster, lazy muted loop, full player modal w/ sound
 - [ ] 8 Why us (4 real points)
 - [ ] 9 Process: week Gantt + project-type tabs
@@ -42,7 +42,7 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - [ ] 20 README, reduced-motion audit, Lighthouse 90+ pass, final integration check
 
 ## Next steps
-Piece 5 services strip, then 6 Selected Works (sticky stacking cards). Placeholder sections in app/page.tsx get replaced one by one.
+Piece 7 trailer (encode with `npm run encode:trailer`), then 8 Why us. Placeholder sections in app/page.tsx: add the section href to the `built` set when replacing one.
 
 ## Gotchas
 - No clean logo file: only the foil mockup photo. `Downloads/FINAL_LOGO.png` is an unrelated (INTI) logo. → redraw EU monogram as SVG.
@@ -56,3 +56,5 @@ Piece 5 services strip, then 6 Selected Works (sticky stacking cards). Placehold
 - Fontshare FFL: self-hosting on our own site is OK; NOT OK to offer these fonts inside a product to third parties (matters for Portfolio Maker).
 - Screenshots: puppeteer-core + installed Chrome (scratchpad `shot.js`); in Git Bash set MSYS_NO_PATHCONV=1 and pass C:/ paths.
 - SVG anim gotcha: only give `transform-box: fill-box` to animated classes; it breaks `rotate(a cx cy)` attributes elsewhere.
+- Variable fonts + `-webkit-text-stroke` show overlapping glyph contours; use foil fill instead of outline text.
+- Works cards hide TODO one-liners and null years automatically (`isTodo` in Works.tsx); visuals are abstract line art until real screenshots exist.
