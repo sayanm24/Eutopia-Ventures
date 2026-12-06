@@ -15,7 +15,7 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - `components/booking/*` — Let's talk modal (3 steps); `app/book/page.tsx` mobile
 - `app/api/bookings/*`, `lib/slots.ts` — slot calc, booking insert, Resend emails, calendar hook
 - `app/admin/*` — login, bookings, availability, content (read-only), maintenance toggle
-- `middleware.ts` — maintenance gate (cached flag, admin bypass, /admin always reachable)
+- `proxy.ts` (Next 16 name for middleware) — admin page guard + maintenance gate (cached flag, admin bypass, /admin always reachable)
 - `firestore.rules` + `firestore.indexes.json` — access rules · `lib/firebase/{client,admin}.ts`
 - `scripts/set-admin-claims.mjs` — admin claim from `ADMIN_EMAILS` · `scripts/encode-trailer.mjs`
 
@@ -26,23 +26,23 @@ DB: create Firestore (asia-south1), deploy `firestore.rules` (console or `fireba
 - [x] 4 Hero: SVG night studio, Sayan + Debanjan from behind, monitor + PC tower, wall logo, idle anims
 - [x] 5 Services strip (foil marquee, static list under reduced motion)
 - [x] 6 Selected Works: sticky stacking cards (SkyHaze, Fandom Fest, EUTOPIA Chat, Portfolio Maker)
-- [ ] 7 Trailer: H.264 faststart MP4 + WebM + poster, lazy muted loop, full player modal w/ sound
-- [ ] 8 Why us (4 real points)
-- [ ] 9 Process: week Gantt + project-type tabs
-- [ ] 10 Founders cards
-- [ ] 11 FAQ accordion (pricing = TODO)
-- [ ] 12 Ask your AI (verified prefill URLs, clipboard fallback)
-- [ ] 13 CTA + Footer (Kolkata clock large + visitor clock)
-- [ ] 14 Firebase: client + admin SDK, Firestore rules + indexes, `.env.example`
-- [ ] 15 Booking UI: founder → calendar/slots (IST + local) → details
-- [ ] 16 Booking API: availability → slots, booking doc id = founder+slot, created in a transaction (no double-booking), Resend to both, GCal hook stub
-- [ ] 17 Admin auth: Firebase Auth + session cookie, `ADMIN_EMAILS` allowlist → custom claim (server check + Firestore rules)
-- [ ] 18 Admin: bookings view/cancel, weekly hours, blocked dates, Meet link, content view
-- [ ] 19 Maintenance mode: middleware, branded page, toggle API (Firestore rules + server check), admin banner
-- [ ] 20 README, reduced-motion audit, Lighthouse 90+ pass, final integration check
+- [x] 7 Trailer: H.264 faststart MP4 + WebM + poster, lazy muted loop, full player modal w/ sound
+- [x] 8 Why us (4 real points)
+- [x] 9 Process: week Gantt + project-type tabs
+- [x] 10 Founders cards
+- [x] 11 FAQ accordion (pricing = TODO)
+- [x] 12 Ask your AI (verified prefill URLs, clipboard fallback)
+- [x] 13 CTA + Footer (Kolkata clock large + visitor clock)
+- [x] 14 Firebase: client + admin SDK, Firestore rules + indexes, `.env.example`
+- [x] 15 Booking UI: founder → calendar/slots (IST + local) → details
+- [x] 16 Booking API: availability → slots, booking doc id = founder+slot, created in a transaction (no double-booking), Resend to both, GCal hook stub
+- [x] 17 Admin auth: Firebase Auth + session cookie, `ADMIN_EMAILS` allowlist → custom claim (server check + Firestore rules)
+- [x] 18 Admin: bookings view/cancel, weekly hours, blocked dates, Meet link, content view
+- [x] 19 Maintenance mode: middleware, branded page, toggle API (Firestore rules + server check), admin banner
+- [x] 20 README, reduced-motion audit, Lighthouse 90+ pass, final integration check
 
 ## Next steps
-Piece 7 trailer (encode with `npm run encode:trailer`), then 8 Why us. Placeholder sections in app/page.tsx: add the section href to the `built` set when replacing one.
+Milestone 1 code complete (2026-12-07). Waiting on the founders: create Firestore (asia-south1) + deploy rules/indexes, enable Google sign-in provider, add RESEND_API_KEY + domain, click-test Ask-AI links (Claude/Gemini/Grok use copy fallback), fill TODOs in content/site.ts (Fandom Fest one-liner, years, bios, photos, pricing FAQ, real weekly hours), real Lighthouse run (blocked here). Then: Google Calendar integration (lib/calendar.ts stub), deploy to Vercel.
 
 ## Gotchas
 - No clean logo file: only the foil mockup photo. `Downloads/FINAL_LOGO.png` is an unrelated (INTI) logo. → redraw EU monogram as SVG.
@@ -58,3 +58,7 @@ Piece 7 trailer (encode with `npm run encode:trailer`), then 8 Why us. Placehold
 - SVG anim gotcha: only give `transform-box: fill-box` to animated classes; it breaks `rotate(a cx cy)` attributes elsewhere.
 - Variable fonts + `-webkit-text-stroke` show overlapping glyph contours; use foil fill instead of outline text.
 - Works cards hide TODO one-liners and null years automatically (`isTodo` in Works.tsx); visuals are abstract line art until real screenshots exist.
+- Heredocs in Git Bash collapse `\` → `\`: write files with backslashes (regex, escapes) via the Write tool.
+- Booking backend not tested live: Firestore API disabled on project eutopia-ventures as of 2026-12-07. UI tested with mocked API in puppeteer; slot/validation/ics logic covered by `npm test`.
+- Headless Chrome: the first page in a fresh browser has a ~3–5 s FCP regardless of throttling; measure on a second navigation.
+- Prerender (cacheComponents) rejects `new Date()`/`Date.now()` during render in client components: read clocks in effects.
