@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "encode:trailer": "node scripts/encode-trailer.mjs"
+    "encode:trailer": "node scripts/encode-trailer.mjs",
+    "test": "node --import ./tests/register.mjs --test tests/*.test.ts"
   },
   "dependencies": {
     "firebase": "^13.4.0",

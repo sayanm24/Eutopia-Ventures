@@ -310,6 +310,21 @@ export const cta = {
 } as const;
 
 export const booking = {
+  /**
+   * Starting availability (IST) used until the founders save their own hours in /admin.
+   * TODO(founders): replace with real hours in the admin panel.
+   */
+  defaultWeekly: {
+    "0": [],
+    "1": [{ start: "11:00", end: "13:00" }, { start: "15:00", end: "18:00" }],
+    "2": [{ start: "11:00", end: "13:00" }, { start: "15:00", end: "18:00" }],
+    "3": [{ start: "11:00", end: "13:00" }, { start: "15:00", end: "18:00" }],
+    "4": [{ start: "11:00", end: "13:00" }, { start: "15:00", end: "18:00" }],
+    "5": [{ start: "11:00", end: "13:00" }, { start: "15:00", end: "18:00" }],
+    "6": [],
+  },
+  minNoticeHours: 12,
+  horizonDays: 21,
   durationMinutes: 30,
   medium: "Google Meet",
   intro:
