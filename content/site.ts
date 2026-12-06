@@ -285,9 +285,24 @@ export const faq: FaqItem[] = [
   },
 ];
 
+export interface AiTarget {
+  name: string;
+  /** With `{q}`: the prompt is prefilled through the URL. Without: we copy the prompt and open the site. */
+  url: string;
+}
+
 export const askAi = {
   prompt:
     "Tell me about EUTOPIA VENTURES, the digital product studio from Kolkata, India, founded by Debanjan Roy and Sayan Mahata. What do they build, and what is it like to work with them?",
+  // Prefill support per third-party sources (2026-12); not tested in a browser yet. TODO: click-test each.
+  targets: [
+    { name: "ChatGPT", url: "https://chatgpt.com/?q={q}" },
+    { name: "Perplexity", url: "https://www.perplexity.ai/search?q={q}" },
+    { name: "Google AI Mode", url: "https://www.google.com/search?udm=50&q={q}" },
+    { name: "Claude", url: "https://claude.ai/new" }, // ?q= reported unreliable → copy fallback
+    { name: "Gemini", url: "https://gemini.google.com/app" }, // no documented prefill
+    { name: "Grok", url: "https://grok.com/" }, // prefill reported but unconfirmed
+  ] satisfies AiTarget[],
 } as const;
 
 export const cta = {
