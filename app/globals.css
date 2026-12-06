@@ -201,3 +201,14 @@ body::before {
     transform: translateX(-50%);
   }
 }
+
+/* ---------- Entrance (CSS-only, so above-the-fold content paints before JS loads) ---------- */
+.rise {
+  animation: rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise-y, 20px));
+  }
+}

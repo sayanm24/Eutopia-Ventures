@@ -26,14 +26,16 @@ export default function AvailabilityPage() {
   const [saved, setSaved] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [newDate, setNewDate] = useState("");
-  const [now] = useState(() => new Date());
+  const [now, setNow] = useState<Date | null>(null);
 
   useEffect(() => {
+    const t = setTimeout(() => setNow(new Date()), 0);
     adminFetch<{ availability: Availability }>("/api/admin/availability").then((r) => (r.ok ? setAv(r.data.availability) : setError(r.error)));
+    return () => clearTimeout(t);
   }, []);
 
   const fa = av?.founders[who];
-  const preview = useMemo(() => (av ? computeSlots(av, who, now).length : 0), [av, who, now]);
+  const preview = useMemo(() => (av && now ? computeSlots(av, who, now).length : 0), [av, who, now]);
 
   const update = (fn: (draft: Availability) => void) => {
     setAv((prev) => {
@@ -156,7 +158,7 @@ export default function AvailabilityPage() {
               <h2 className="font-display text-xl text-cream">Days off</h2>
               <p className="mt-1 text-sm text-muted">No bookings with {founders.find((f) => f.id === who)!.firstName} on these dates.</p>
               <div className="mt-4 flex gap-2">
-                <input type="date" aria-label="Date to block" min={istDateKey(now)} value={newDate} onChange={(e) => setNewDate(e.target.value)} className={`${input} flex-1`} />
+                <input type="date" aria-label="Date to block" min={now ? istDateKey(now) : undefined} value={newDate} onChange={(e) => setNewDate(e.target.value)} className={`${input} flex-1`} />
                 <button
                   type="button"
                   disabled={!newDate}

@@ -14,10 +14,11 @@ export default function BookingsPage() {
   const [flash, setFlash] = useState<string | null>(null);
   const [view, setView] = useState<View>("upcoming");
   const [who, setWho] = useState<FounderId | "all">("all");
-  const [now] = useState(() => Date.now());
+  const [now, setNow] = useState(0);
 
   const load = useCallback(async () => {
     const r = await adminFetch<{ bookings: Booking[] }>("/api/admin/bookings");
+    setNow(Date.now());
     if (r.ok) {
       setBookings(r.data.bookings);
       setError(null);
