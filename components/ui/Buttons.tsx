@@ -1,6 +1,7 @@
 "use client";
 
 import { useBooking } from "@/components/booking/BookingContext";
+import type { FounderId } from "@/content/site";
 
 type Size = "sm" | "md" | "lg";
 const sizes: Record<Size, string> = {
@@ -14,16 +15,18 @@ export function LetsTalkButton({
   size = "md",
   label = "Let's talk",
   className = "",
+  founder,
 }: {
   size?: Size;
   label?: string;
   className?: string;
+  founder?: FounderId;
 }) {
   const { open } = useBooking();
   return (
     <button
       type="button"
-      onClick={open}
+      onClick={() => open(founder)}
       className={`sheen group inline-flex items-center gap-2 rounded-full border border-gold/60 bg-ink/40 font-medium text-gold-light transition-colors duration-300 hover:border-gold-light hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold ${sizes[size]} ${className}`}
     >
       {label}

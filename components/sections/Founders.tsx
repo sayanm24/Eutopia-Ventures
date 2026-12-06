@@ -1,0 +1,82 @@
+import Image from "next/image";
+import { LetsTalkButton } from "@/components/ui/Buttons";
+import { Reveal } from "@/components/ui/Reveal";
+import { founders } from "@/content/site";
+
+const initials = (name: string) =>
+  name
+    .split(" ")
+    .map((p) => p[0])
+    .join("");
+
+export function Founders() {
+  return (
+    <section aria-labelledby="founders-title" className="px-4 py-24 sm:px-6 sm:py-32">
+      <div className="mx-auto max-w-[1240px]">
+        <p className="eyebrow">
+          <span className="text-gold">✦</span> The founders
+        </p>
+        <h2
+          id="founders-title"
+          className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
+        >
+          The two people <span className="text-foil">you’ll work with</span>
+        </h2>
+
+        <div className="mt-14 grid gap-5 md:grid-cols-2">
+          {founders.map((f, i) => (
+            <Reveal key={f.id} delay={i * 0.1}>
+              <article aria-labelledby={`founder-${f.id}`} className="hairline group relative h-full overflow-hidden rounded-[2rem] bg-surface p-7 sm:p-10">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute -top-32 -right-32 size-80 rounded-full bg-gold/10 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100"
+                />
+                <div className="relative flex items-start justify-between gap-6">
+                  {f.photo ? (
+                    <Image src={f.photo} alt={f.name} width={112} height={112} className="size-24 rounded-full object-cover sm:size-28" />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="hairline flex size-24 items-center justify-center rounded-full bg-ink font-display text-4xl font-semibold tracking-[-0.04em] sm:size-28 sm:text-5xl"
+                    >
+                      <span className="text-foil">{initials(f.name)}</span>
+                    </span>
+                  )}
+                  <span className="eyebrow">{f.role}</span>
+                </div>
+
+                <h3 id={`founder-${f.id}`} className="relative mt-10 font-display text-[clamp(2rem,4vw,3.2rem)] font-medium leading-none tracking-[-0.025em] text-cream">
+                  {f.name}
+                </h3>
+                {f.bio && <p className="relative mt-4 max-w-md leading-relaxed text-muted">{f.bio}</p>}
+
+                <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+                  {f.socials.length > 0 ? (
+                    <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                      {f.socials.map((s) => (
+                        <li key={s.href}>
+                          <a
+                            href={s.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-cream/80 underline decoration-gold/30 underline-offset-4 transition-colors hover:text-gold-light hover:decoration-gold"
+                          >
+                            {s.label}
+                            <span className="sr-only"> (opens in a new tab)</span>
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <span />
+                  )}
+                  <LetsTalkButton size="sm" founder={f.id} label={`Book a call with ${f.firstName}`} />
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
