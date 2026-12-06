@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// All public traffic goes through the Next.js API routes, which use the Admin SDK
+// (the Admin SDK bypasses these rules and does its own checks). Direct client access is
+// therefore closed to everyone except signed-in admins with the `admin` custom claim,
+// set by `npm run admins:sync` from ADMIN_EMAILS.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if isAdmin();
+      // Admins may only change status (cancel), never rewrite who booked or when.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'cancelledAt']);
+      allow create, delete: if false;
+    }
+
+    match /settings/{docId} {
+      allow read, write: if isAdmin() && docId in ['availability', 'site'];
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
