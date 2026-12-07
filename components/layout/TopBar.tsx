@@ -31,7 +31,7 @@ function useActiveSection(ids: string[]) {
 
 const sectionIds = nav.map((n) => n.href.slice(1));
 
-export function TopBar() {
+export function TopBar({ status = site.status }: { status?: string }) {
   const { scrollY } = useScroll();
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -109,7 +109,7 @@ export function TopBar() {
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold/60" />
               <span className="relative inline-flex size-2 rounded-full bg-gold" />
             </span>
-            {site.status}
+            {status}
           </span>
           <LetsTalkButton size="sm" />
           <button
@@ -156,7 +156,7 @@ export function TopBar() {
               ))}
             </ul>
             <div className="mt-2 flex items-center gap-2 border-t border-line px-4 pt-4 pb-2 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted">
-              <span className="size-2 rounded-full bg-gold" /> {site.status}
+              <span className="size-2 rounded-full bg-gold" /> {status}
             </div>
           </motion.div>
         )}

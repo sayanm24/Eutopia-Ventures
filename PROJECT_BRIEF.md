@@ -8,7 +8,7 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 
 ## Key files
 - `content/site.ts`: ALL editable content (works, FAQ, founders, links, process, services, booking defaults)
-- `app/page.tsx` + `components/sections/*`: one file per section · `components/hero/StudioScene.tsx`: SVG night studio
+- `app/page.tsx` + `components/sections/*`: one file per section · `components/hero/StudioScene.tsx`: hero video + story timeline (chapters in `studioStory`, `content/site.ts`)
 - `components/booking/*`, `app/book`: Let's talk flow · `app/api/bookings/*`, `lib/{slots,db,email,ics,calendar}.ts`
 - `app/admin/*`, `app/api/admin/*`, `lib/auth.ts`: admin (bookings, availability, content view, maintenance)
 - `proxy.ts` (Next 16 name for middleware): admin guard + maintenance gate (cached flag, admin bypass)
@@ -17,11 +17,13 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 
 ## Status
 - [x] Milestone 1, pieces 1-20 (2026-12-07): scaffold, logo, top bar, hero, services, works, trailer, why us, process, founders, FAQ, Ask AI, CTA/footer, Firebase, booking UI + API, admin auth + panel, maintenance, README/final pass.
+- [x] Hero studio rebuilt (2026-12-07): path-traced 3D loop `public/media/studio.{webm,mp4}`, `studio-sm.mp4` (phones), `studio-poster.jpg`. Sayan = green, PC; Debanjan = red, laptop. Story: SkyHaze → Fandom Fest → Chat → Portfolio.
 
 ## Next steps
 Waiting on the founders: create Firestore (asia-south1) + publish rules/index, enable Google sign-in, add RESEND_API_KEY (+ domain / EMAIL_FROM), click-test Ask-AI links, fill TODOs in content/site.ts (Fandom Fest one-liner + tags, years, Chat name, bios, photos, pricing FAQ), set real hours in /admin, real Lighthouse run. Then: Google Calendar integration (lib/calendar.ts stub), deploy to Vercel.
 
 ## Gotchas
+- Hero loop is 32 s = 4 × 8 s chapters at 24 fps, baked in. Changing names/UI on the two screens means a re-composite; timeline labels and statuses are live HTML. Source: `scripts/studio-scene/` (Python + Blender `bpy`; see its README).
 - No clean logo file (only a foil mockup photo; `Downloads/FINAL_LOGO.png` is an unrelated INTI logo) → EU monogram redrawn as SVG.
 - Trailer = SkyHaze product trailer (`Downloads/EUTOPIA trailer v4.mp4`, 99 s). ffmpeg not on PATH → `ffmpeg-static`.
 - No fake content: no ratings/reviews/stats/awards; unknown facts stay null/TODO in `content/site.ts`.

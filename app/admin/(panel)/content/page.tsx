@@ -1,143 +1,323 @@
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
+import { adminFetch, istTime } from "@/components/admin/api";
 import { Notice, PageTitle } from "@/components/admin/AdminShell";
-import { askAi, booking, faq, founders, hero, processTracks, services, site, statusLabel, whyUs, works } from "@/content/site";
+import { founders as founderList, statusLabel, works as workList, type FounderId, type WorkStatus } from "@/content/site";
+import { LIMITS, type EditableContent, type Social } from "@/lib/content-schema";
 
-const isTodo = (v: unknown) => v === null || (typeof v === "string" && v.includes("TODO")) || (Array.isArray(v) && v.length === 0);
-
-function Val({ v }: { v: unknown }) {
-  if (isTodo(v)) return <span className="rounded border border-dashed border-gold/60 px-1.5 font-mono text-xs text-gold">TODO</span>;
-  if (Array.isArray(v)) return <span>{v.map((x) => (typeof x === "object" ? (x as { label?: string }).label ?? JSON.stringify(x) : String(x))).join(", ")}</span>;
-  return <span>{String(v)}</span>;
+interface Record_ {
+  content: EditableContent;
+  updatedAt: string | null;
+  updatedBy: string | null;
 }
 
-function Table({ rows }: { rows: [string, unknown][] }) {
+/** Same as EditableContent, but tags and year stay raw text while typing. */
+type Draft = Omit<EditableContent, "works"> & {
+  works: Record<string, Omit<EditableContent["works"][string], "tags" | "year" | "url"> & { tags: string; year: string; url: string }>;
+};
+
+const toDraft = (c: EditableContent): Draft => ({
+  ...structuredClone(c),
+  works: Object.fromEntries(Object.entries(c.works).map(([id, w]) => [id, { ...w, tags: w.tags.join(", "), year: w.year?.toString() ?? "", url: w.url ?? "" }])),
+});
+
+const toPayload = (d: Draft): EditableContent => ({
+  ...d,
+  works: Object.fromEntries(
+    Object.entries(d.works).map(([id, w]) => [
+      id,
+      { ...w, tags: w.tags.split(",").map((t) => t.trim()).filter(Boolean), year: w.year.trim() ? Number(w.year) : null, url: w.url.trim() || null },
+    ]),
+  ),
+});
+
+const input = "mt-1.5 w-full rounded-xl border border-line bg-ink/60 px-3.5 py-2.5 text-sm text-cream outline-none focus:border-gold/70 aria-[invalid=true]:border-red-400/70";
+
+function Field({ label, error, hint, children }: { label: string; error?: string; hint?: string; children: React.ReactNode }) {
   return (
-    <table className="w-full text-sm">
-      <tbody>
-        {rows.map(([k, v]) => (
-          <tr key={k} className="border-t border-line align-top">
-            <th scope="row" className="w-44 py-2.5 pr-4 text-left font-normal text-muted">
-              {k}
-            </th>
-            <td className="py-2.5 text-cream/90">
-              <Val v={v} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <label className="block text-sm text-cream/90">
+      {label}
+      {children}
+      {error ? <span className="mt-1 block text-xs text-red-300">{error}</span> : hint ? <span className="mt-1 block text-xs text-muted">{hint}</span> : null}
+    </label>
   );
 }
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
+function Card({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
   return (
     <section className="hairline rounded-2xl bg-surface p-5 sm:p-6">
-      <h2 className="mb-3 font-display text-xl text-cream">{title}</h2>
-      {children}
+      <h2 className="font-display text-xl text-cream">{title}</h2>
+      {note && <p className="mt-1 text-sm text-muted">{note}</p>}
+      <div className="mt-5 grid gap-4">{children}</div>
     </section>
   );
 }
 
-/** Everything that drives the public site, read-only. Edits happen in content/site.ts and ship with a deploy. */
+const small = "rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-gold/50 hover:text-cream disabled:opacity-40";
+
 export default function ContentPage() {
-  const todos = [
-    ...[site.phone, site.domain].filter(isTodo).map(() => 1),
-    ...(site.socials.length ? [] : [1]),
-    ...works.flatMap((w) => [w.oneLiner, w.year, w.url, w.tags].filter(isTodo)),
-    ...founders.flatMap((f) => [f.bio, f.photo, f.socials].filter(isTodo)),
-    ...faq.filter((f) => f.todo),
-  ].length;
+  const [rec, setRec] = useState<Record_ | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = (r: Record_) => {
+    setRec(r);
+    setDraft(toDraft(r.content));
+    setErrors({});
+  };
+
+  useEffect(() => {
+    adminFetch<Record_>("/api/admin/content").then((r) => (r.ok ? load(r.data) : setError(r.error)));
+  }, []);
+
+  const dirty = useMemo(() => !!rec && !!draft && JSON.stringify(toPayload(draft)) !== JSON.stringify(rec.content), [rec, draft]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
+  /** Immutable update helper: edit((d) => { d.hero.headline = "…" }). */
+  const edit = (fn: (d: Draft) => void) => {
+    setSaved(false);
+    setDraft((d) => {
+      if (!d) return d;
+      const next = structuredClone(d);
+      fn(next);
+      return next;
+    });
+  };
+
+  const save = async () => {
+    if (!draft) return;
+    setBusy(true);
+    const r = await adminFetch<Record_>("/api/admin/content", { method: "PUT", body: JSON.stringify({ content: toPayload(draft) }) });
+    setBusy(false);
+    if (!r.ok) {
+      setErrors(r.fields ?? {});
+      setError(r.fields ? "Some fields need fixing (marked in red below)." : r.error);
+      return;
+    }
+    load(r.data);
+    setError(null);
+    setSaved(true);
+  };
+
+  const reset = async () => {
+    if (!window.confirm("Throw away ALL saved edits and go back to the original text from content/site.ts? This can't be undone.")) return;
+    setBusy(true);
+    const r = await adminFetch<Record_>("/api/admin/content", { method: "DELETE" });
+    setBusy(false);
+    if (!r.ok) return setError(r.error);
+    load(r.data);
+    setError(null);
+    setSaved(true);
+  };
+
+  const e = (path: string) => errors[path];
 
   return (
     <>
       <PageTitle title="Content" />
-      <div className="grid gap-6">
+      <div className="grid gap-6 pb-28">
         <Notice>
-          Read-only. All site text lives in <code className="font-mono text-gold-light">content/site.ts</code>: edit it there and deploy. {todos} fields are still marked{" "}
-          <span className="font-mono text-gold">TODO</span> (some, like a missing URL for a product in development, are expected).
+          Edit the text on the public site. Saved changes go live on the next page load. Empty fields and text starting with{" "}
+          <span className="font-mono text-gold">TODO</span> stay hidden on the site. Process plans, Why us and Ask-AI are still edited in{" "}
+          <code className="font-mono text-gold-light">content/site.ts</code>.
         </Notice>
+        {error && <Notice tone="error">{error}</Notice>}
+        {!draft && !error && <p className="text-muted">Loading…</p>}
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card title="Studio">
-            <Table
-              rows={[
-                ["Name", site.name],
-                ["Email", site.email],
-                ["Location", site.location],
-                ["Status", site.status],
-                ["Phone", site.phone],
-                ["Domain", site.domain],
-                ["Company socials", site.socials],
-                ["Hero headline", hero.headline],
-                ["Services", services],
-              ]}
-            />
-          </Card>
-          <Card title="Booking">
-            <Table
-              rows={[
-                ["Call", `${booking.durationMinutes} min · ${booking.medium}`],
-                ["Intro", booking.intro],
-                ["Default notice", `${booking.minNoticeHours} h`],
-                ["Default horizon", `${booking.horizonDays} days`],
-                ["Ask-AI prompt", askAi.prompt],
-              ]}
-            />
-          </Card>
-        </div>
+        {draft && (
+          <>
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card title="Hero">
+                <Field label="Small line above the headline" error={e("hero.eyebrow")}>
+                  <input className={input} aria-invalid={!!e("hero.eyebrow")} maxLength={LIMITS.short} value={draft.hero.eyebrow} onChange={(ev) => edit((d) => void (d.hero.eyebrow = ev.target.value))} />
+                </Field>
+                <Field label="Headline" error={e("hero.headline")}>
+                  <input className={input} aria-invalid={!!e("hero.headline")} maxLength={LIMITS.short} value={draft.hero.headline} onChange={(ev) => edit((d) => void (d.hero.headline = ev.target.value))} />
+                </Field>
+                <Field label="Subtitle" error={e("hero.subtitle")}>
+                  <textarea rows={3} className={input} aria-invalid={!!e("hero.subtitle")} maxLength={LIMITS.medium} value={draft.hero.subtitle} onChange={(ev) => edit((d) => void (d.hero.subtitle = ev.target.value))} />
+                </Field>
+              </Card>
 
-        <Card title="Works">
-          <div className="grid gap-5 md:grid-cols-2">
-            {works.map((w) => (
-              <div key={w.id} className="rounded-xl border border-line p-4">
-                <p className="font-display text-lg text-cream">
-                  {w.name} <span className="ml-2 text-xs text-muted">{statusLabel[w.status]}</span>
-                </p>
-                <Table
-                  rows={[
-                    ["One-liner", w.oneLiner],
-                    ["Tags", w.tags],
-                    ["Year", w.year],
-                    ["URL", w.url],
-                  ]}
-                />
+              <Card title="Studio">
+                <Field label="Status pill" error={e("status")} hint="Shown in the top bar and the contact section, e.g. “Open for projects”.">
+                  <input className={input} aria-invalid={!!e("status")} maxLength={40} value={draft.status} onChange={(ev) => edit((d) => void (d.status = ev.target.value))} />
+                </Field>
+                <Field label="Call-to-action headline" error={e("cta.headline")} hint="The big line at the bottom of the page.">
+                  <input className={input} aria-invalid={!!e("cta.headline")} maxLength={LIMITS.short} value={draft.cta.headline} onChange={(ev) => edit((d) => void (d.cta.headline = ev.target.value))} />
+                </Field>
+                <div className="text-sm text-cream/90">
+                  Services
+                  {e("services") && <span className="mt-1 block text-xs text-red-300">{e("services")}</span>}
+                  <div className="mt-1.5 grid gap-2">
+                    {draft.services.map((s, i) => (
+                      <div key={i} className="flex gap-2">
+                        <input aria-label={`Service ${i + 1}`} className={`${input} mt-0`} maxLength={60} value={s} onChange={(ev) => edit((d) => void (d.services[i] = ev.target.value))} />
+                        <button type="button" className={small} onClick={() => edit((d) => void d.services.splice(i, 1))} aria-label={`Remove service ${i + 1}`}>
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                    <button type="button" className={`${small} justify-self-start`} disabled={draft.services.length >= LIMITS.list} onClick={() => edit((d) => void d.services.push(""))}>
+                      + Add service
+                    </button>
+                  </div>
+                </div>
+              </Card>
+            </div>
+
+            <Card title="Works" note="Cards in “Selected works”. The colours and artwork stay as they are.">
+              <div className="grid gap-5 md:grid-cols-2">
+                {workList.map(({ id }) => {
+                  const w = draft.works[id];
+                  const p = `works.${id}`;
+                  return (
+                    <div key={id} className="grid gap-4 rounded-xl border border-line p-4">
+                      <Field label="Name" error={e(`${p}.name`)}>
+                        <input className={input} aria-invalid={!!e(`${p}.name`)} maxLength={60} value={w.name} onChange={(ev) => edit((d) => void (d.works[id].name = ev.target.value))} />
+                      </Field>
+                      <Field label="One-liner" error={e(`${p}.oneLiner`)}>
+                        <textarea rows={2} className={input} aria-invalid={!!e(`${p}.oneLiner`)} maxLength={LIMITS.medium} value={w.oneLiner} onChange={(ev) => edit((d) => void (d.works[id].oneLiner = ev.target.value))} />
+                      </Field>
+                      <Field label="Tags" error={e(`${p}.tags`)} hint="Separate with commas.">
+                        <input className={input} value={w.tags} onChange={(ev) => edit((d) => void (d.works[id].tags = ev.target.value))} />
+                      </Field>
+                      <div className="grid grid-cols-2 gap-3">
+                        <Field label="Status">
+                          <select className={input} value={w.status} onChange={(ev) => edit((d) => void (d.works[id].status = ev.target.value as WorkStatus))}>
+                            {(Object.keys(statusLabel) as WorkStatus[]).map((s) => (
+                              <option key={s} value={s}>
+                                {statusLabel[s]}
+                              </option>
+                            ))}
+                          </select>
+                        </Field>
+                        <Field label="Year" error={e(`${p}.year`)}>
+                          <input className={input} aria-invalid={!!e(`${p}.year`)} inputMode="numeric" placeholder="2026" maxLength={4} value={w.year} onChange={(ev) => edit((d) => void (d.works[id].year = ev.target.value))} />
+                        </Field>
+                      </div>
+                      <Field label="Link" error={e(`${p}.url`)} hint="Leave empty if it isn’t public yet.">
+                        <input className={input} aria-invalid={!!e(`${p}.url`)} type="url" placeholder="https://" value={w.url} onChange={(ev) => edit((d) => void (d.works[id].url = ev.target.value))} />
+                      </Field>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </Card>
+            </Card>
 
-        <Card title="Founders">
-          <div className="grid gap-5 md:grid-cols-2">
-            {founders.map((f) => (
-              <div key={f.id} className="rounded-xl border border-line p-4">
-                <p className="font-display text-lg text-cream">{f.name}</p>
-                <Table
-                  rows={[
-                    ["Role", f.role],
-                    ["Bio", f.bio],
-                    ["Photo", f.photo],
-                    ["Links", f.socials],
-                  ]}
-                />
+            <Card title="Founders" note="Names and roles stay as they are (they’re also used in booking emails).">
+              <div className="grid gap-5 md:grid-cols-2">
+                {founderList.map(({ id, name }) => {
+                  const f = draft.founders[id as FounderId];
+                  const p = `founders.${id}`;
+                  const setSocial = (i: number, k: keyof Social, v: string) => edit((d) => void (d.founders[id].socials[i][k] = v));
+                  return (
+                    <div key={id} className="grid gap-4 rounded-xl border border-line p-4">
+                      <p className="font-display text-lg text-cream">{name}</p>
+                      <Field label="Bio" error={e(`${p}.bio`)}>
+                        <textarea rows={4} className={input} aria-invalid={!!e(`${p}.bio`)} maxLength={LIMITS.long} value={f.bio ?? ""} onChange={(ev) => edit((d) => void (d.founders[id].bio = ev.target.value))} />
+                      </Field>
+                      <Field label="Photo" error={e(`${p}.photo`)} hint="A file in public/, e.g. /founders/sayan.jpg, or an https:// image link.">
+                        <input className={input} aria-invalid={!!e(`${p}.photo`)} placeholder="/founders/name.jpg" value={f.photo ?? ""} onChange={(ev) => edit((d) => void (d.founders[id].photo = ev.target.value))} />
+                      </Field>
+                      <div className="text-sm text-cream/90">
+                        Links
+                        <div className="mt-1.5 grid gap-2">
+                          {f.socials.map((s, i) => (
+                            <div key={i}>
+                              <div className="flex gap-2">
+                                <input aria-label="Link label" placeholder="LinkedIn" className={`${input} mt-0 w-32 shrink-0`} maxLength={40} value={s.label} onChange={(ev) => setSocial(i, "label", ev.target.value)} />
+                                <input aria-label="Link URL" placeholder="https://" className={`${input} mt-0`} aria-invalid={!!e(`${p}.socials.${i}.href`)} value={s.href} onChange={(ev) => setSocial(i, "href", ev.target.value)} />
+                                <button type="button" className={small} onClick={() => edit((d) => void d.founders[id].socials.splice(i, 1))} aria-label={`Remove link ${i + 1}`}>
+                                  ✕
+                                </button>
+                              </div>
+                              {(e(`${p}.socials.${i}.label`) || e(`${p}.socials.${i}.href`)) && (
+                                <span className="mt-1 block text-xs text-red-300">{e(`${p}.socials.${i}.label`) ?? e(`${p}.socials.${i}.href`)}</span>
+                              )}
+                            </div>
+                          ))}
+                          <button type="button" className={`${small} justify-self-start`} onClick={() => edit((d) => void d.founders[id].socials.push({ label: "", href: "" }))}>
+                            + Add link
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </Card>
+            </Card>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <Card title="FAQ">
-            <Table rows={faq.map((f) => [f.q, f.todo ? null : f.a])} />
-          </Card>
-          <Card title="Why us · Process">
-            <Table
-              rows={[
-                ...whyUs.map((w, i) => [`Point ${i + 1}`, w.title] as [string, unknown]),
-                ...processTracks.map((t) => [`Plan: ${t.label}`, `${t.weeks} weeks · ${t.steps.length} steps (week ranges TODO: confirm)`] as [string, unknown]),
-              ]}
-            />
-          </Card>
-        </div>
+            <Card title="FAQ" note="Questions show in this order. An empty answer, or one starting with TODO, hides the question on the live site.">
+              {draft.faq.map((f, i) => (
+                <div key={i} className="grid gap-3 rounded-xl border border-line p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs text-muted">
+                      Q{i + 1}
+                      {(!f.a.trim() || /^\s*TODO\b/i.test(f.a)) && <span className="ml-2 rounded border border-dashed border-gold/60 px-1.5 text-gold">hidden</span>}
+                    </span>
+                    <div className="flex gap-1.5">
+                      <button type="button" className={small} disabled={i === 0} onClick={() => edit((d) => void d.faq.splice(i - 1, 0, ...d.faq.splice(i, 1)))} aria-label={`Move question ${i + 1} up`}>
+                        ↑
+                      </button>
+                      <button type="button" className={small} disabled={i === draft.faq.length - 1} onClick={() => edit((d) => void d.faq.splice(i + 1, 0, ...d.faq.splice(i, 1)))} aria-label={`Move question ${i + 1} down`}>
+                        ↓
+                      </button>
+                      <button type="button" className={small} onClick={() => edit((d) => void d.faq.splice(i, 1))} aria-label={`Remove question ${i + 1}`}>
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                  <Field label="Question" error={e(`faq.${i}.q`)}>
+                    <input className={input} aria-invalid={!!e(`faq.${i}.q`)} maxLength={LIMITS.medium} value={f.q} onChange={(ev) => edit((d) => void (d.faq[i].q = ev.target.value))} />
+                  </Field>
+                  <Field label="Answer" error={e(`faq.${i}.a`)}>
+                    <textarea rows={3} className={input} aria-invalid={!!e(`faq.${i}.a`)} maxLength={LIMITS.long} value={f.a} onChange={(ev) => edit((d) => void (d.faq[i].a = ev.target.value))} />
+                  </Field>
+                </div>
+              ))}
+              <button type="button" className={`${small} justify-self-start`} disabled={draft.faq.length >= LIMITS.list} onClick={() => edit((d) => void d.faq.push({ q: "", a: "" }))}>
+                + Add question
+              </button>
+            </Card>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
+              <span>{rec?.updatedAt ? `Last saved ${istTime(rec.updatedAt)} IST${rec.updatedBy ? ` by ${rec.updatedBy}` : ""}` : "No edits saved yet: the site shows the original text."}</span>
+              {rec?.updatedAt && (
+                <button type="button" disabled={busy} onClick={reset} className="text-red-300/80 underline-offset-4 hover:underline disabled:opacity-50">
+                  Reset everything to the original text
+                </button>
+              )}
+            </div>
+
+            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/85 backdrop-blur">
+              <div className="mx-auto flex max-w-6xl items-center justify-end gap-3 px-4 py-3 sm:px-6">
+                <span className="mr-auto text-sm text-muted" role="status">
+                  {dirty ? "Unsaved changes" : saved ? "Saved. Live on the next page load." : "No changes"}
+                </span>
+                <a href="/" target="_blank" className="text-sm text-muted hover:text-cream">
+                  View site ↗
+                </a>
+                <button type="button" disabled={!dirty || busy} onClick={() => rec && load(rec)} className="rounded-full border border-line px-5 py-2.5 text-sm text-cream disabled:opacity-40">
+                  Discard
+                </button>
+                <button type="button" disabled={!dirty || busy} onClick={save} className="bg-foil rounded-full px-6 py-2.5 text-sm font-semibold text-ink disabled:opacity-40">
+                  {busy ? "Saving…" : "Save changes"}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

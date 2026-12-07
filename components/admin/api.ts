@@ -1,7 +1,7 @@
 "use client";
 
 /** JSON fetch for admin APIs. On 401 it sends the user to the login page. */
-export async function adminFetch<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
+export async function adminFetch<T>(url: string, init?: RequestInit): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string; fields?: Record<string, string> }> {
   try {
     const res = await fetch(url, {
       ...init,
@@ -15,7 +15,7 @@ export async function adminFetch<T>(url: string, init?: RequestInit): Promise<{ 
       window.location.href = `/admin/login?next=${encodeURIComponent(window.location.pathname)}`;
       return { ok: false, status: 401, error: "Signed out." };
     }
-    if (!res.ok) return { ok: false, status: res.status, error: data.error ?? `Request failed (${res.status}).` };
+    if (!res.ok) return { ok: false, status: res.status, error: data.error ?? `Request failed (${res.status}).`, fields: data.fields };
     return { ok: true, data: data as T };
   } catch {
     return { ok: false, status: 0, error: "Couldn’t reach the server." };

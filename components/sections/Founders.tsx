@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { LetsTalkButton } from "@/components/ui/Buttons";
 import { Reveal } from "@/components/ui/Reveal";
-import { founders } from "@/content/site";
+import { founders as defaultFounders, type Founder } from "@/content/site";
 
 const initials = (name: string) =>
   name
@@ -9,7 +9,7 @@ const initials = (name: string) =>
     .map((p) => p[0])
     .join("");
 
-export function Founders() {
+export function Founders({ founders = defaultFounders }: { founders?: Founder[] }) {
   return (
     <section aria-labelledby="founders-title" className="px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-[1240px]">
@@ -33,7 +33,7 @@ export function Founders() {
                 />
                 <div className="relative flex items-start justify-between gap-6">
                   {f.photo ? (
-                    <Image src={f.photo} alt={f.name} width={112} height={112} className="size-24 rounded-full object-cover sm:size-28" />
+                    <Image src={f.photo} alt={f.name} width={112} height={112} unoptimized={f.photo.startsWith("http")} className="size-24 rounded-full object-cover sm:size-28" />
                   ) : (
                     <span
                       aria-hidden

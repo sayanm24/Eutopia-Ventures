@@ -2,13 +2,13 @@
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
-import { statusLabel, works, type Work } from "@/content/site";
+import { statusLabel, works as defaultWorks, type Work } from "@/content/site";
 
 const isTodo = (s: string | null | undefined) => !s || s.trim().startsWith("TODO");
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Selected works: sticky cards that stack as you scroll. */
-export function Works() {
+export function Works({ works = defaultWorks }: { works?: Work[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 

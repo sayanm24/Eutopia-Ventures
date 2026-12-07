@@ -2,12 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useId, useState } from "react";
-import { faq, site } from "@/content/site";
+import { faq as defaultFaq, site, type FaqItem } from "@/content/site";
 
-// Unanswered (TODO) questions only show in development, so they never reach visitors.
-const items = faq.filter((f) => !f.todo || process.env.NODE_ENV !== "production");
 
-export function Faq() {
+export function Faq({ faq = defaultFaq }: { faq?: FaqItem[] }) {
+  // Unanswered (TODO) questions only show in development, so they never reach visitors.
+  const items = faq.filter((f) => !f.todo || process.env.NODE_ENV !== "production");
   const [open, setOpen] = useState<number | null>(0);
   const uid = useId();
 

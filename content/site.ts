@@ -141,6 +141,14 @@ export const statusLabel: Record<WorkStatus, string> = {
   planning: "Planning",
 };
 
+/** Chapters of the hero studio loop, in order (8 s each). Status comes from `works`. */
+export const studioStory = [
+  { workId: "skyhaze", name: "SkyHaze", build: "Building SkyHaze", business: "Planning the launch" },
+  { workId: "fandom-fest", name: "EUTOPIA Fandom Fest", build: "Building Fandom Fest", business: "Talking to partners" },
+  { workId: "eutopia-chat", name: "EUTOPIA Chat", build: "Building EUTOPIA Chat", business: "Listening to users" },
+  { workId: "portfolio-maker", name: "EUTOPIA Portfolio", build: "Prototyping Portfolio", business: "Handling sales" },
+] as const;
+
 export const trailer = {
   title: "SkyHaze — product trailer",
   mp4: "/media/trailer.mp4",

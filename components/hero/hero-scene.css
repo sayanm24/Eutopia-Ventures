@@ -1,120 +1,18 @@
-/* Idle animations for <StudioScene />. Global reduced-motion rule in globals.css stops them. */
-.scene :is(.typing-line, .hand-a, .hand-b, .mouse-hand, .point-arm, .steam path, .curtain, .leaf, .dust) {
-  transform-box: fill-box;
+/* <StudioScene />: the motion itself lives in the video. The global reduced-motion rule stops these. */
+.studio-media {
+  object-position: 49% 50%;
 }
 
-.scene .cursor {
-  animation: scene-blink 1.05s steps(1) infinite;
+.studio-dot {
+  animation: studio-pulse 2.4s ease-in-out infinite;
 }
-@keyframes scene-blink {
-  50% { opacity: 0; }
-}
-
-.scene .typing-line {
-  animation: scene-type 5.5s steps(18) infinite;
-  transform-origin: left center;
-}
-@keyframes scene-type {
-  0% { transform: scaleX(0); }
-  60%, 88% { transform: scaleX(1); }
-  100% { transform: scaleX(1); opacity: 0; }
+@keyframes studio-pulse {
+  50% { opacity: 0.35; }
 }
 
-.scene .hand-a { animation: scene-tap 0.42s ease-in-out infinite; }
-.scene .hand-b { animation: scene-tap 0.42s ease-in-out infinite 0.21s; }
-@keyframes scene-tap {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.5px); }
+.studio-swap {
+  animation: studio-swap 0.7s var(--ease-silk) both;
 }
-
-.scene .mouse-hand {
-  animation: scene-mouse 4s ease-in-out infinite;
-}
-@keyframes scene-mouse {
-  0%, 100% { transform: translate(0, 0); }
-  30% { transform: translate(4px, -1px); }
-  60% { transform: translate(-2px, 1px); }
-}
-
-.scene .point-arm {
-  transform-origin: 0% 100%;
-  animation: scene-point 6s ease-in-out infinite;
-}
-@keyframes scene-point {
-  0%, 100% { transform: rotate(0deg); }
-  45% { transform: rotate(-4deg); }
-  70% { transform: rotate(2deg); }
-}
-
-.scene .steam path {
-  stroke-dasharray: 60;
-  animation: scene-steam 3.6s ease-in-out infinite;
-}
-.scene .steam path:nth-child(2) { animation-delay: 1.2s; }
-.scene .steam path:nth-child(3) { animation-delay: 2.4s; }
-@keyframes scene-steam {
-  0% { stroke-dashoffset: 60; opacity: 0; transform: translateY(6px); }
-  30% { opacity: 0.55; }
-  100% { stroke-dashoffset: -60; opacity: 0; transform: translateY(-14px); }
-}
-
-.scene .lamp-glow {
-  animation: scene-flicker 7s linear infinite;
-}
-@keyframes scene-flicker {
-  0%, 100% { opacity: 1; }
-  41% { opacity: 1; }
-  42% { opacity: 0.82; }
-  43% { opacity: 0.97; }
-  44% { opacity: 0.86; }
-  46% { opacity: 1; }
-  78% { opacity: 0.94; }
-  80% { opacity: 1; }
-}
-
-.scene .curtain {
-  transform-origin: 50% 0%;
-  animation: scene-sway 9s ease-in-out infinite;
-}
-.scene .curtain.right { animation-delay: -4s; }
-@keyframes scene-sway {
-  0%, 100% { transform: skewX(0deg); }
-  50% { transform: skewX(1.6deg); }
-}
-
-.scene .leaf {
-  transform-origin: 50% 100%;
-  animation: scene-leaf 8s ease-in-out infinite;
-}
-.scene .leaf:nth-child(2n) { animation-delay: -3s; }
-@keyframes scene-leaf {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(2.5deg); }
-}
-
-.scene .dust {
-  animation: scene-dust var(--d, 14s) linear infinite;
-  animation-delay: var(--delay, 0s);
-}
-@keyframes scene-dust {
-  0% { transform: translate(0, 0); opacity: 0; }
-  15% { opacity: var(--o, 0.7); }
-  85% { opacity: var(--o, 0.7); }
-  100% { transform: translate(var(--dx, 20px), -90px); opacity: 0; }
-}
-
-.scene .star {
-  animation: scene-twinkle 4s ease-in-out infinite;
-}
-.scene .star:nth-child(3n) { animation-delay: -1.5s; }
-.scene .star:nth-child(3n + 1) { animation-delay: -2.7s; }
-@keyframes scene-twinkle {
-  50% { opacity: 0.25; }
-}
-
-.scene .pc-light {
-  animation: scene-pulse 3.2s ease-in-out infinite;
-}
-@keyframes scene-pulse {
-  50% { opacity: 0.45; }
+@keyframes studio-swap {
+  from { opacity: 0; transform: translateY(8px); }
 }

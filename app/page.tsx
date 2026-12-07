@@ -9,24 +9,27 @@ import { Services } from "@/components/sections/Services";
 import { Trailer } from "@/components/sections/Trailer";
 import { WhyUs } from "@/components/sections/WhyUs";
 import { Works } from "@/components/sections/Works";
+import { getSiteContent } from "@/lib/content";
 
-export default function Home() {
+export default async function Home() {
+  // Defaults from content/site.ts plus edits saved in /admin → Content (cached).
+  const c = await getSiteContent();
   return (
     <>
-      <TopBar />
+      <TopBar status={c.status} />
       <main>
-        <Hero />
-        <Services />
-        <Works />
+        <Hero hero={c.hero} works={c.works} />
+        <Services services={c.services} />
+        <Works works={c.works} />
         <Trailer />
         <WhyUs />
-        <Founders />
+        <Founders founders={c.founders} />
         <Process />
-        <Faq />
+        <Faq faq={c.faq} />
         <AskAi />
-        <Contact />
+        <Contact cta={c.cta} status={c.status} />
       </main>
-      <Footer />
+      <Footer founders={c.founders} />
     </>
   );
 }

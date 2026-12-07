@@ -3,7 +3,7 @@
 import { LogoLockup } from "@/components/brand/Logo";
 import { LetsTalkButton } from "@/components/ui/Buttons";
 import { formatTime, useNow } from "@/components/ui/Clock";
-import { cta, founders, nav, site } from "@/content/site";
+import { cta as defaultCta, founders as defaultFounders, nav, site, type Founder } from "@/content/site";
 
 /** Minutes between two time zones at a given instant (b - a). */
 function offsetMinutes(d: Date, a: string, b: string) {
@@ -23,7 +23,7 @@ function diffLabel(min: number) {
   return min > 0 ? `${span} ahead of you` : `${span} behind you`;
 }
 
-export function Contact() {
+export function Contact({ cta = defaultCta, status = site.status }: { cta?: { headline: string }; status?: string }) {
   const now = useNow(1000);
   const visitorTz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : site.timeZone;
   const offset = now ? offsetMinutes(now, visitorTz, site.timeZone) : 0;
@@ -39,7 +39,7 @@ export function Contact() {
         <div aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-gold/[0.07] blur-3xl" />
         <div className="relative mx-auto max-w-[1240px]">
           <p className="eyebrow">
-            <span className="text-gold">✦</span> {site.status}
+            <span className="text-gold">✦</span> {status}
           </p>
           <h2
             id="contact-title"
@@ -81,7 +81,7 @@ export function Contact() {
   );
 }
 
-export function Footer() {
+export function Footer({ founders = defaultFounders }: { founders?: Founder[] }) {
   const now = useNow(60000);
   return (
       <footer className="border-t border-line px-4 py-12 sm:px-6">

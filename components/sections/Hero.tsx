@@ -1,10 +1,9 @@
 import { StudioScene } from "@/components/hero/StudioScene";
 import { LetsTalkButton } from "@/components/ui/Buttons";
-import { TimeIn } from "@/components/ui/Clock";
-import { hero, site } from "@/content/site";
+import { hero as defaultHero, type Work } from "@/content/site";
 
 
-export function Hero() {
+export function Hero({ hero = defaultHero, works }: { hero?: { eyebrow: string; headline: string; subtitle: string }; works?: Work[] }) {
   // Split the headline so the last two words get the foil treatment.
   const words = hero.headline.split(" ");
   const head = words.slice(0, -2).join(" ");
@@ -53,15 +52,7 @@ export function Hero() {
           style={{ "--rise-y": "40px", animationDelay: "0.35s" } as React.CSSProperties}
           className="rise hairline relative mt-14 overflow-hidden rounded-[2rem] bg-surface shadow-[0_40px_120px_-40px_rgba(212,169,79,0.25)]"
         >
-          <StudioScene className="aspect-[4/5] w-full sm:aspect-[16/10] lg:aspect-[1200/720]" />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink/90 via-ink/40 to-transparent p-5 pt-16 sm:p-7">
-            <p className="eyebrow hidden !text-cream/80 sm:block">
-              <span className="text-gold">●</span> Live from the studio
-            </p>
-            <p className="eyebrow">
-              {site.location.split(",")[0]} · <TimeIn timeZone={site.timeZone} suffix="IST" className="text-gold-light" />
-            </p>
-          </div>
+          <StudioScene works={works} />
         </div>
       </div>
     </section>

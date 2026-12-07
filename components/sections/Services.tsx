@@ -1,11 +1,11 @@
-import { services } from "@/content/site";
+import { services as defaultServices } from "@/content/site";
 
 /**
  * Services strip: a slow marquee of what we do.
  * The marquee is decorative (aria-hidden); the real list is a <ul> that is
  * screen-reader only, and becomes the visible version under reduced motion.
  */
-export function Services() {
+export function Services({ services = defaultServices }: { services?: readonly string[] }) {
   // Two copies side by side; the track moves by -50% so the loop is seamless.
   const loop = [...services, ...services];
 

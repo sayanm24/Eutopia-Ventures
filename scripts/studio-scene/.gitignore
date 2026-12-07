@@ -1,0 +1,9 @@
+fr/
+scr/
+out/
+fonts/
+*.hdr
+*.mp4
+corners.json
+poster.png
+__pycache__/
