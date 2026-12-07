@@ -18,6 +18,7 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 ## Status
 - [x] Milestone 1, pieces 1-20 (2026-12-07): scaffold, logo, top bar, hero, services, works, trailer, why us, process, founders, FAQ, Ask AI, CTA/footer, Firebase, booking UI + API, admin auth + panel, maintenance, README/final pass.
 - [x] Hero studio rebuilt (2026-12-07): path-traced 3D loop `public/media/studio.{webm,mp4}`, `studio-sm.mp4` (phones), `studio-poster.jpg`. Sayan = green, PC; Debanjan = red, laptop. Story: SkyHaze → Fandom Fest → Chat → Portfolio.
+- [x] Hardening pass from the Weather bug log (2026-12-08, uncommitted): tap highlight off, html overflow-x clip, admin tabs wrap, admin fetch retry on online/30 s, revoke error logged, booking time spacing. Details: `BUG_LOG.md` (local only, git-excluded via `.git/info/exclude`); add an entry there for every bug fixed.
 
 ## Next steps
 Waiting on the founders: create Firestore (asia-south1) + publish rules/index, enable Google sign-in, add RESEND_API_KEY (+ domain / EMAIL_FROM), click-test Ask-AI links, fill TODOs in content/site.ts (Fandom Fest one-liner + tags, years, Chat name, bios, photos, pricing FAQ), set real hours in /admin, real Lighthouse run. Then: Google Calendar integration (lib/calendar.ts stub), deploy to Vercel.
@@ -30,7 +31,7 @@ Waiting on the founders: create Firestore (asia-south1) + publish rules/index, e
 - Commits as Sayan only (repo-local identity), no co-author lines. Don't push.
 - Inspired by cosmos.studio structure only; own fonts, colours and copy.
 - Backend is Firebase (user's choice, 2026-12-06); "RLS" = Firestore Security Rules. API routes run on Vercel, no Blaze plan needed.
-- Content facts (Q&A PDF, 2026-12-06): email team.eutopiaventures@gmail.com; no domain yet; SkyHaze live 2026; Fandom Fest + Chat in development, Portfolio Maker planning. Sayan: linkedin/in/sayanm24, github/sayanm24, instagram/sayanm.24. Debanjan: no links yet.
+- Content facts (Q&A PDF, 2026-12-06): email team.eutopiaventures@gmail.com; no domain yet; SkyHaze live 2026; Fandom Fest + Chat in development, Portfolio Maker planning. Sayan: linkedin/in/sayanm24, github/sayanm24, instagram/sayanm.24. Debanjan: github/debanjannnn05, instagram/proudly_nthdimensional. Founder LinkedIn/GitHub links render as QR codes (components/ui/QrCode.tsx, by host).
 - Next 16.5: `cacheComponents` on (dynamic data needs Suspense/`connection()`); prerender rejects `new Date()` in render → read clocks in effects. Read `node_modules/next/dist/docs/` before new APIs.
 - Tailwind 4: tokens in `app/globals.css` `@theme`; custom utilities text-foil, sheen, hairline, eyebrow.
 - Fontshare FFL: self-hosting OK; not OK inside a product offered to third parties (Portfolio Maker).

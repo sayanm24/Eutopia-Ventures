@@ -60,7 +60,7 @@ export async function GET(req: NextRequest) {
 /** DELETE → sign out: clears the cookie and revokes the user's refresh tokens. */
 export async function DELETE(req: NextRequest) {
   const admin = await verifyAdminSession(req.cookies.get(SESSION_COOKIE)?.value, { checkRevoked: false });
-  if (admin) await adminAuth().revokeRefreshTokens(admin.uid).catch(() => {});
+  if (admin) await adminAuth().revokeRefreshTokens(admin.uid).catch((err) => console.error("[admin/session] revokeRefreshTokens failed", err));
   const r = Response.json({ ok: true });
   r.headers.append("Set-Cookie", serialize(SESSION_COOKIE, "", cookieOptions(0)));
   return r;

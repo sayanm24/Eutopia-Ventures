@@ -81,7 +81,7 @@ export default function AvailabilityPage() {
         <div className="mt-2 grid gap-6 lg:grid-cols-[1fr_340px]">
           <section className="hairline rounded-2xl bg-surface p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div role="tablist" aria-label="Founder" className="flex gap-2">
+              <div role="tablist" aria-label="Founder" className="flex min-w-0 flex-wrap gap-2">
                 {founders.map((f) => (
                   <button
                     key={f.id}

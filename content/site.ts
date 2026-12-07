@@ -244,7 +244,10 @@ export const founders: Founder[] = [
     role: "Co-founder & CEO",
     bio: null, // TODO
     photo: null, // TODO: /public/founders/debanjan.jpg
-    socials: [], // TODO: no links yet
+    socials: [
+      { label: "GitHub", href: "https://github.com/debanjannnn05" },
+      { label: "Instagram", href: "https://www.instagram.com/proudly_nthdimensional/" },
+    ],
   },
   {
     id: "sayan",

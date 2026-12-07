@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLiquidGlass } from "@/components/ui/LiquidGlass";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { LogoMark } from "@/components/brand/Logo";
 import { LetsTalkButton } from "@/components/ui/Buttons";
@@ -36,6 +37,8 @@ export function TopBar({ status = site.status }: { status?: string }) {
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const active = useActiveSection(sectionIds);
+  const navRef = useRef<HTMLElement>(null);
+  const lg = useLiquidGlass(navRef);
 
   useMotionValueEvent(scrollY, "change", (y) => setCompact(y > 40));
 
@@ -48,6 +51,7 @@ export function TopBar({ status = site.status }: { status?: string }) {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:px-5 sm:pt-4">
+      {lg.svg}
       <motion.nav
         aria-label="Main"
         initial={false}
@@ -57,15 +61,13 @@ export function TopBar({ status = site.status }: { status?: string }) {
           paddingBottom: compact ? 6 : 10,
         }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className={`hairline pointer-events-auto flex w-full items-center gap-3 rounded-full pl-3 pr-2 backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-500 sm:pl-4 ${
-          compact
-            ? "bg-surface/70 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.8)]"
-            : "bg-surface/45"
-        }`}
+        ref={navRef}
+        style={lg.style}
+        className={`hairline glass ${lg.className} pointer-events-auto flex w-full items-center gap-3 rounded-full pl-3 pr-2 sm:pl-4`}
       >
         {/* Brand */}
         <a href="#home" className="group flex shrink-0 items-center gap-2.5 rounded-full pr-2" aria-label={`${site.name}, back to top`}>
-          <span className="grid size-9 place-items-center rounded-full border border-line bg-ink/60">
+          <span className="grid size-9 place-items-center rounded-full border border-white/10 bg-white/[0.05]">
             <LogoMark className="w-6" title="" />
           </span>
           <span className="text-foil foil-drift hidden font-display text-[0.95rem] font-semibold tracking-[0.06em] md:inline">
@@ -93,7 +95,7 @@ export function TopBar({ status = site.status }: { status?: string }) {
                   <motion.span
                     layoutId="nav-active"
                     aria-hidden
-                    className="absolute inset-0 rounded-full border border-line bg-white/[0.04]"
+                    className="absolute inset-0 rounded-full border border-white/10 bg-white/[0.07] shadow-[inset_0_1px_0_rgb(255_255_255/0.12)]"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}
@@ -104,7 +106,7 @@ export function TopBar({ status = site.status }: { status?: string }) {
 
         {/* Right side */}
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <span className="hidden items-center gap-2 rounded-full border border-line bg-ink/40 px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted xl:flex">
+          <span className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 font-mono text-[0.68rem] uppercase tracking-[0.14em] text-muted xl:flex">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold/60" />
               <span className="relative inline-flex size-2 rounded-full bg-gold" />
@@ -137,7 +139,7 @@ export function TopBar({ status = site.status }: { status?: string }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="hairline pointer-events-auto absolute inset-x-3 top-[4.75rem] rounded-[1.5rem] bg-surface/85 p-3 backdrop-blur-2xl sm:inset-x-5 lg:hidden"
+            className="hairline glass pointer-events-auto absolute inset-x-3 top-[4.75rem] rounded-[1.5rem] p-3 sm:inset-x-5 lg:hidden"
           >
             <ul className="grid">
               {nav.map((item) => (

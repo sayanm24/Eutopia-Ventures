@@ -20,12 +20,38 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [maintenance, setMaintenance] = useState(false);
 
   useEffect(() => {
-    adminFetch<{ admin: { email: string } }>("/api/admin/session").then((r) => r.ok && setEmail(r.data.admin.email));
+    // A failed fetch (offline, 5xx) is not "signed out" (adminFetch handles 401):
+    // retry when the browser comes back online, and once more after 30s.
+    let needEmail = true;
+    let needSettings = true;
+    const loadEmail = () =>
+      adminFetch<{ admin: { email: string } }>("/api/admin/session").then((r) => {
+        if (r.ok) {
+          needEmail = false;
+          setEmail(r.data.admin.email);
+        }
+      });
     const check = () =>
-      adminFetch<{ settings: { maintenance: boolean } }>("/api/admin/settings").then((r) => r.ok && setMaintenance(r.data.settings.maintenance));
+      adminFetch<{ settings: { maintenance: boolean } }>("/api/admin/settings").then((r) => {
+        if (r.ok) {
+          needSettings = false;
+          setMaintenance(r.data.settings.maintenance);
+        }
+      });
+    const retry = () => {
+      if (needEmail) loadEmail();
+      if (needSettings) check();
+    };
+    loadEmail();
     check();
+    const timer = window.setTimeout(retry, 30_000);
+    window.addEventListener("online", retry);
     window.addEventListener("eu:settings-changed", check);
-    return () => window.removeEventListener("eu:settings-changed", check);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("online", retry);
+      window.removeEventListener("eu:settings-changed", check);
+    };
   }, []);
 
   const signOut = async () => {

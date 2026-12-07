@@ -268,7 +268,7 @@ export function BookingFlow({ initialFounder = null, onClose }: { initialFounder
                               >
                                 <span className="block font-mono text-cream tabular-nums">{timeOf(s.start, tz)}</span>
                                 {!sameTz && (
-                                  <span className="block font-mono text-[0.7rem] text-muted tabular-nums">
+                                  <span className="mt-0.5 block font-mono text-[0.7rem] text-muted tabular-nums">
                                     {timeOf(s.start, tz === IST ? visitorTz : IST)} {tz === IST ? "yours" : "IST"}
                                   </span>
                                 )}
