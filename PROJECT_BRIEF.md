@@ -38,3 +38,4 @@ Waiting on the founders: create Firestore (asia-south1) + publish rules/index, e
 - SVG: give `transform-box: fill-box` only to animated classes. Variable fonts + `-webkit-text-stroke` glitch → use foil fill.
 - Git Bash heredocs eat backslashes: write regex/escape code with the Write tool.
 - Backend not tested live (Firestore API disabled as of 2026-12-07); UI tested with a mocked API, logic by `npm test`. Firebase CLI not installed → use the console for rules/index.
+- Vercel: firebase-admin is ESM-only → needs Node >=22.12 (`engines` in package.json); older Node gives ERR_REQUIRE_ESM 500s on every page (proxy imports it). Admin Content editor saves to settings/content, merged via `lib/content.ts` (cached, tag site-content).
