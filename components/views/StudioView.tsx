@@ -1,5 +1,6 @@
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Contact, Footer } from "@/components/sections/Contact";
+import { Join } from "@/components/sections/Join";
 import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
 import { Gate, HiddenPageNotice, statusFor } from "@/components/views/gate";
@@ -42,6 +43,9 @@ export async function StudioView({ preview }: { preview: boolean }) {
         </Gate>
         <Gate shown={s("studio.process")}>
           <Process heading={c.sections.process} processTracks={c.process} />
+        </Gate>
+        <Gate shown={s("studio.join")}>
+          <Join join={c.join} />
         </Gate>
         <Gate shown={s("studio.cta")}>
           <Contact cta={c.cta} status={status} />

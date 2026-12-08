@@ -105,3 +105,34 @@ test("new text blocks: defaults, old saved docs, edits reach the site, labels", 
   assert.equal(sanitizeEditable(bad).errors["nav.faq"], "Required.");
   assert.equal(sanitizeEditable(bad).errors["process.ai.steps.1.name"], "Required.");
 });
+
+test("announcement: defaults, old docs, mode and limits", () => {
+  const d = defaultEditable();
+  assert.equal(d.announcement.mode, "popup");
+  assert.deepEqual(mergeSaved({ hero: d.hero }).announcement, d.announcement); // saved before announcements existed
+  assert.equal(mergeSaved({ announcement: { mode: "banner" } }).announcement.mode, "banner");
+  assert.equal(mergeSaved({ announcement: { mode: "loud" } }).announcement.mode, "popup");
+
+  const input = defaultEditable();
+  input.announcement.mode = "off";
+  input.announcement.headline = "Partner with us";
+  const { value, errors } = sanitizeEditable(input);
+  assert.deepEqual(errors, {});
+  assert.equal(applyEditable(value).announcement.mode, "off");
+  assert.equal(applyEditable(value).announcement.headline, "Partner with us");
+
+  const bad = defaultEditable() as unknown as { announcement: Record<string, unknown> };
+  bad.announcement.mode = "loud";
+  bad.announcement.body = "x".repeat(400);
+  bad.announcement.bookLabel = "";
+  const r = sanitizeEditable(bad);
+  assert.ok(r.errors["announcement.mode"]);
+  assert.ok(r.errors["announcement.body"]);
+  assert.equal(r.errors["announcement.bookLabel"], "Required.");
+});
+
+test("Join moved to /studio: an old saved menu label carries over", () => {
+  assert.ok("studio-join" in defaultEditable().nav);
+  assert.equal(mergeSaved({ nav: { join: "Work with us" } }).nav["studio-join"], "Work with us");
+  assert.equal(mergeSaved({ nav: { join: "Old", "studio-join": "New" } }).nav["studio-join"], "New");
+});

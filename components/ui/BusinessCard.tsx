@@ -1,21 +1,29 @@
 "use client";
 
 import { motion, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { E_PATH, LEAF_CUT, LogoMark, U_PATH } from "@/components/brand/Logo";
-import { cardMorse, type Founder } from "@/content/site";
+import { QrGold } from "@/components/ui/QrTicket";
+import { cardMorse, cardQrUrl, type Founder } from "@/content/site";
 
 const T = 9; // card thickness (px)
 const EDGE = "linear-gradient(90deg, #0c0c0d, #2a2a2a 50%, #0c0c0d)";
+const SWIPE_PX = 40; // distance that counts as a swipe
+const FLICK = 0.45; // px/ms: a fast short flick also flips
+const FOLLOW = 0.22; // degrees of turn per px while dragging
+const FOLLOW_MAX = 38;
 
 /**
- * The company card as a real 3D slab: tilts with the mouse, flips on click, tap, Enter or Space.
+ * The company card as a real 3D slab: tilts with the mouse, flips on click, tap, Enter or Space,
+ * or a horizontal swipe on touch (follows the finger a little; vertical scroll still works).
  * The back shows names only; phone numbers are Morse marks and there are no emails.
  */
-export function BusinessCard({ founders, qr }: { founders: Founder[]; qr: ReactNode }) {
+export function BusinessCard({ founders }: { founders: Founder[] }) {
   const [turns, setTurns] = useState(0);
   const reduced = useReducedMotion();
-  const back = turns % 2 === 1;
+  const back = ((turns % 2) + 2) % 2 === 1;
+  const drag = useRef<{ id: number; x: number; y: number; t: number; on: boolean } | null>(null);
+  const swallowUntil = useRef(0);
 
   const turn = useSpring(0, { stiffness: 70, damping: 15, mass: 1 });
   const tx = useSpring(0, { stiffness: 140, damping: 18 });
@@ -28,24 +36,56 @@ export function BusinessCard({ founders, qr }: { founders: Founder[]; qr: ReactN
   const shadowX = useTransform(() => 1 - edgeOn(rotateY.get()) * 0.75);
   const shine = useTransform(() => `${50 + ty.get() * 3 + Math.sin((turn.get() * Math.PI) / 180) * 60 - tx.get() * 2}%`);
 
-  const flip = () => {
-    const next = turns + 1;
+  const flip = (dir: 1 | -1 = 1) => {
+    const next = turns + dir;
     setTurns(next);
     if (reduced) turn.jump(next * 180);
     else turn.set(next * 180);
+  };
+
+  const endDrag = (e: PointerEvent, cancelled: boolean) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    const dx = e.clientX - d.x;
+    const v = Math.abs(dx) / Math.max(1, e.timeStamp - d.t);
+    // the click that may follow a drag must not flip again
+    if (d.on) swallowUntil.current = e.timeStamp + 500;
+    if (!cancelled && d.on && (Math.abs(dx) >= SWIPE_PX || (Math.abs(dx) >= 12 && v >= FLICK))) flip(dx > 0 ? 1 : -1);
+    else turn.set(turns * 180); // snap back
   };
 
   return (
     <div className="mx-auto w-full max-w-[38rem]">
       <button
         type="button"
-        onClick={flip}
+        onClick={(e) => {
+          if (e.timeStamp < swallowUntil.current) return;
+          flip();
+        }}
+        onPointerDown={(e) => {
+          if (e.pointerType === "mouse") return;
+          drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, on: false };
+        }}
         onPointerMove={(e) => {
+          const d = drag.current;
+          if (d && d.id === e.pointerId) {
+            const dx = e.clientX - d.x;
+            const dy = e.clientY - d.y;
+            if (!d.on && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) d.on = true;
+            if (d.on && !reduced) {
+              const lean = Math.max(-FOLLOW_MAX, Math.min(FOLLOW_MAX, dx * FOLLOW));
+              turn.set(turns * 180 + lean);
+            }
+            return;
+          }
           if (e.pointerType !== "mouse" || reduced) return;
           const r = e.currentTarget.getBoundingClientRect();
           ty.set(((e.clientX - r.left) / r.width - 0.5) * 30);
           tx.set(-((e.clientY - r.top) / r.height - 0.5) * 22);
         }}
+        onPointerUp={(e) => endDrag(e, false)}
+        onPointerCancel={(e) => endDrag(e, true)}
         onPointerLeave={() => {
           tx.set(0);
           ty.set(0);
@@ -55,8 +95,8 @@ export function BusinessCard({ founders, qr }: { founders: Founder[]; qr: ReactN
             ? `EUTOPIA VENTURES business card, back: ${founders.map((f) => f.name).join(" and ")}. Flip to the front.`
             : "EUTOPIA VENTURES business card, front. Flip to the back."
         }
-        className="@container relative block w-full cursor-pointer rounded-3xl px-[4%] py-[9%] focus-visible:outline-2 focus-visible:outline-gold"
-        style={{ perspective: 1300 }}
+        className="@container relative block w-full cursor-pointer rounded-3xl px-[4%] py-[9%] select-none focus-visible:outline-2 focus-visible:outline-gold"
+        style={{ perspective: 1300, touchAction: "pan-y" }}
       >
         {/* warm light behind, so a black card reads on a black page */}
         <span aria-hidden className="absolute inset-[4%] block rounded-full bg-gold/[0.16] blur-3xl" />
@@ -95,7 +135,7 @@ export function BusinessCard({ founders, qr }: { founders: Founder[]; qr: ReactN
                   <Morse code={cardMorse[f.id]} />
                 </span>
               ))}
-              <span className="block w-[34%]">{qr}</span>
+              <QrGold value={cardQrUrl} className="w-[34%]" />
             </span>
           </Face>
         </motion.span>

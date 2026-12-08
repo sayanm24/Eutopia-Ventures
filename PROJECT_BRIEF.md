@@ -22,6 +22,9 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 - [x] Sidebar (`components/layout/Sidebar.tsx`, one `nav` in content/site.ts, Join under Studio): rail opens on hover (click pins), straight edge at rest, bulge follows the mouse, open panel pushes `.beside-rail` content (`html[data-side-open]`). Join form → `POST /api/join` → Firestore `joinRequests`. 3D flip business card (`components/ui/BusinessCard.tsx`, phones as Morse in `cardMorse`) sits in the hero (switch `home.cardShowcase`). TopBar/LiquidGlass deleted.
 - Out of scope by user decision: domain change, hero video, founder bios, SeatSight/Navina.
 
+- [x] 2026-12-09 (uncommitted): email via Gmail SMTP (nodemailer, SMTP_USER/SMTP_PASS) or Resend; admin bug sweep (BUG_LOG 11-14); resend-confirmation + cancel/reject; all site writing editable in admin Content (sections, whyUs, process, join, studioCard, nav labels, founder role); Debanjan Instagram removed; "Cinema Fan Expo" nav / "In theatre merch showcase".
+- [x] 2026-12-09: Join moved to /studio (studio.join); announcement (`announcement` in content schema, mode off|popup|banner, components/announce/*); card swipe-flip; card back = original layout with QrGold (glossy foil, EU logo, follows --shine; QrTicket "Scan me!" stub kept unused); smaller hero headline. QR decode-tested (jsqr, 120-600 px). Not yet clicked through in a phone browser.
+
 ## Next steps
 Set NEXT_PUBLIC_SITE_URL before deploy (the card QR points to it). Waiting on the founders: create Firestore (asia-south1) + publish rules/index, enable Google sign-in, add RESEND_API_KEY (+ domain / EMAIL_FROM), click-test Ask-AI links, fill TODOs in content/site.ts (Fandom Fest one-liner + tags, years, Chat name, bios, photos, pricing FAQ), set real hours in /admin, real Lighthouse run. Then: Google Calendar integration (lib/calendar.ts stub), deploy to Vercel.
 

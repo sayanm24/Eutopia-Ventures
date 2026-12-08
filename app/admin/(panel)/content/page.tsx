@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminFetch, istTime } from "@/components/admin/api";
 import { Notice, PageTitle } from "@/components/admin/AdminShell";
 import { founders as founderList, nav as siteNav, processTracks, statusLabel, works as workList, type FounderId, type HeadingKey, type NavItem, type SectionHeading, type WorkStatus } from "@/content/site";
-import { LIMITS, navKey, type EditableContent, type Social } from "@/lib/content-schema";
+import { LIMITS, navKey, type AnnouncementMode, type EditableContent, type Social } from "@/lib/content-schema";
 
 interface Record_ {
   content: EditableContent;
@@ -86,6 +86,12 @@ const HEADING_BOXES: { key: HeadingKey; label: string; note: string }[] = [
   { key: "faq", label: "FAQ", note: "Headline only; the “write to us” line stays in code." },
   { key: "services", label: "Services strip", note: "Studio page. Headline and highlighted part aren’t shown here; the right-hand line is." },
   { key: "process", label: "How we work", note: "Studio page, above the process plans." },
+];
+
+const ANNOUNCE_MODES: { mode: AnnouncementMode; label: string }[] = [
+  { mode: "off", label: "Off" },
+  { mode: "popup", label: "Pop-up gift" },
+  { mode: "banner", label: "Heading at top" },
 ];
 
 const flatNav = (items: readonly NavItem[]): NavItem[] => items.flatMap((n) => [n, ...flatNav(n.children ?? [])]);
@@ -172,6 +178,33 @@ export default function ContentPage() {
 
         {draft && (
           <>
+            <Card title="Announcement" note="Shown on the home page: as a gift pop-up, as a heading strip at the top, or not at all. Buttons lead to booking a call and to an email.">
+              <div role="group" aria-label="How to show the announcement" className="inline-flex w-fit rounded-full border border-line p-1">
+                {ANNOUNCE_MODES.map(({ mode, label }) => {
+                  const on = draft.announcement.mode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => edit((d) => void (d.announcement.mode = mode))}
+                      className={`rounded-full px-4 py-1.5 text-sm transition-colors ${on ? "bg-foil font-semibold text-ink" : "text-muted hover:text-cream"}`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+              {e("announcement.mode") && <p className="text-xs text-red-300">{e("announcement.mode")}</p>}
+              <TextField label="Headline" path="announcement.headline" max={LIMITS.short} value={draft.announcement.headline} error={e} onChange={(v) => edit((d) => void (d.announcement.headline = v))} />
+              <TextField label="Text" path="announcement.body" max={LIMITS.medium} multiline value={draft.announcement.body} error={e} onChange={(v) => edit((d) => void (d.announcement.body = v))} />
+              <div className="grid gap-4 sm:grid-cols-3">
+                <TextField label="Call button label" path="announcement.bookLabel" max={30} value={draft.announcement.bookLabel} error={e} onChange={(v) => edit((d) => void (d.announcement.bookLabel = v))} />
+                <TextField label="Email button label" path="announcement.emailLabel" max={30} value={draft.announcement.emailLabel} error={e} onChange={(v) => edit((d) => void (d.announcement.emailLabel = v))} />
+                <TextField label="Email subject" path="announcement.emailSubject" max={LIMITS.short} value={draft.announcement.emailSubject} error={e} onChange={(v) => edit((d) => void (d.announcement.emailSubject = v))} />
+              </div>
+            </Card>
+
             <div className="grid gap-6 lg:grid-cols-2">
               <Card title="Hero">
                 <Field label="Small line above the headline" error={e("hero.eyebrow")}>
@@ -412,7 +445,7 @@ export default function ContentPage() {
             </Card>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <Card title="Join" note="The “Want to build with us?” section on the home page. The last two words of the headline are shown in gold.">
+              <Card title="Join" note="The “Want to build with us?” section on the Studio page. The last two words of the headline are shown in gold.">
                 <TextField label="Small line" path="join.eyebrow" max={LIMITS.short} value={draft.join.eyebrow} error={e} onChange={(v) => edit((d) => void (d.join.eyebrow = v))} />
                 <TextField label="Headline" path="join.headline" max={LIMITS.short} value={draft.join.headline} error={e} onChange={(v) => edit((d) => void (d.join.headline = v))} />
                 <TextField label="Text" path="join.body" max={LIMITS.medium} multiline value={draft.join.body} error={e} onChange={(v) => edit((d) => void (d.join.body = v))} />

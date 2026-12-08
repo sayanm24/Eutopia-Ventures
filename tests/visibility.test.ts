@@ -87,3 +87,14 @@ test("filterNav filters sub-menu items, and a hidden page takes its sub-menu wit
   assert.deepEqual(out[2].children?.map((n) => n.label), ["Cinema Fan Expo", "Meetups"]);
   assert.equal(filterNav(siteNav, v, true)[2].children?.[1].hidden, true);
 });
+
+test("Join lives on /studio; an old home.join switch carries over", () => {
+  const d = defaultVisibility();
+  assert.equal(d.sections["studio.join"], true);
+  assert.ok(!("home.join" in d.sections));
+  assert.equal(mergeVisibility({ sections: { "home.join": false } }).sections["studio.join"], false);
+  assert.equal(mergeVisibility({ sections: { "home.join": false, "studio.join": true } }).sections["studio.join"], true);
+  const join = siteNav.find((n) => n.page === "studio")?.children?.find((n) => n.label === "Join");
+  assert.equal(join?.href, "/studio#join");
+  assert.equal(join?.section, "studio.join");
+});

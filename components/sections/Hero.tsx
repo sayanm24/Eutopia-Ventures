@@ -25,7 +25,7 @@ export function Hero({ hero = defaultHero, works, card }: { hero?: { eyebrow: st
         <h1
           style={{ "--rise-y": "28px", animationDelay: "0.08s" } as React.CSSProperties}
           className={`rise mt-5 max-w-[14ch] font-display ${
-            card ? "text-[clamp(2.6rem,11cqi,6.4rem)]" : "text-[clamp(2.6rem,7vw,6.4rem)]"
+            card ? "text-[clamp(1.9rem,8cqi,4.6rem)]" : "text-[clamp(1.9rem,5vw,4.6rem)]"
           } font-medium leading-[0.98] tracking-[-0.025em] text-cream`}
         >
           {head} <span className="text-foil foil-drift">{tail}</span>

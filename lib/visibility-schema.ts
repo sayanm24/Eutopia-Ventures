@@ -31,6 +31,9 @@ export function mergeVisibility(saved: unknown): Visibility {
     const dst = out[group] as Record<string, boolean>;
     for (const k of Object.keys(dst)) if (typeof src[k] === "boolean") dst[k] = src[k] as boolean;
   }
+  // Join moved from home to /studio: an older doc's "home.join" switch carries over unless "studio.join" is saved.
+  const secs = saved.sections;
+  if (isObj(secs) && typeof secs["home.join"] === "boolean" && typeof secs["studio.join"] !== "boolean") out.sections["studio.join"] = secs["home.join"];
   return out;
 }
 
@@ -114,7 +117,6 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   "home.studioCard": "Studio card",
   "home.works": "Works",
   "home.trailer": "Trailer",
-  "home.join": "Join (form)",
   "home.whyUs": "About",
   "home.founders": "Founders",
   "home.faq": "FAQ",
@@ -122,6 +124,7 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   "home.contact": "Contact",
   "studio.services": "Services",
   "studio.process": "Process",
+  "studio.join": "Join (form)",
   "studio.cta": "Call to action",
   "experiences.screenings": "Cinema Fan Expo",
   "experiences.meetups": "Meetups",

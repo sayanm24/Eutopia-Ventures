@@ -68,13 +68,16 @@ export const site = {
   socials: [] as { label: string; href: string }[], // TODO: company socials
 } as const;
 
+/** Where the QR code on the business card points. */
+export const cardQrUrl = "https://eutopia-ventures.vercel.app";
+
 // ---------- Pages, sections and visibility (contract: docs/PLAN-restructure.md 3.1 / 3.4) ----------
 
 export type PageKey = "experiences" | "studio"; // "/" (home) can never be hidden
 export type ItemKey = "statusBadge"; // the "Open for projects" badge everywhere
 export const sectionKeys = {
-  home: ["cardShowcase", "experiencesSpotlight", "studioCard", "works", "trailer", "join", "whyUs", "founders", "faq", "askAi", "contact"],
-  studio: ["services", "process", "cta"],
+  home: ["cardShowcase", "experiencesSpotlight", "studioCard", "works", "trailer", "whyUs", "founders", "faq", "askAi", "contact"],
+  studio: ["services", "process", "join", "cta"],
   experiences: ["screenings", "meetups", "merch", "cta"],
 } as const;
 export type SectionPage = keyof typeof sectionKeys; // "home" | "studio" | "experiences"
@@ -125,7 +128,7 @@ export const nav: readonly NavItem[] = [
     children: [
       { label: "Services", href: "/studio#services", section: "studio.services" },
       { label: "Process", href: "/studio#process", section: "studio.process" },
-      { label: "Join", href: "/#join", section: "home.join" },
+      { label: "Join", href: "/studio#join", section: "studio.join" },
     ],
   },
   { label: "About", href: "/#about", icon: "about", section: "home.whyUs" },
@@ -452,6 +455,16 @@ export const askAi = {
     { name: "Gemini", url: "https://gemini.google.com/app" }, // no documented prefill
     { name: "Grok", url: "https://grok.com/" }, // prefill reported but unconfirmed
   ] satisfies AiTarget[],
+} as const;
+
+/** Site-wide announcement (admin-editable). mode: "off" | "popup" | "banner". */
+export const announcement = {
+  mode: "popup",
+  headline: "We're inviting multiplexes and screens across India to partner with us",
+  body: "We're developing fan screenings and in-theatre merch showcases with cinemas. Both are in development.",
+  bookLabel: "Book a call",
+  emailLabel: "Email us",
+  emailSubject: "Partnering with EUTOPIA",
 } as const;
 
 export const cta = {

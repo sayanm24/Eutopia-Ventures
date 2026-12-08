@@ -4,6 +4,7 @@
  * Pure module (no server imports) so the admin editor and tests can use it too.
  */
 import {
+  announcement,
   cta,
   experiences,
   faq,
@@ -84,6 +85,19 @@ export interface JoinContent {
   body: string;
 }
 
+export type AnnouncementMode = "off" | "popup" | "banner";
+export const ANNOUNCEMENT_MODES: AnnouncementMode[] = ["off", "popup", "banner"];
+
+/** Site-wide announcement: "popup" = gift pop-up, "banner" = heading strip at the top, "off" = nothing. */
+export interface Announcement {
+  mode: AnnouncementMode;
+  headline: string;
+  body: string;
+  bookLabel: string;
+  emailLabel: string;
+  emailSubject: string;
+}
+
 export interface StudioCardContent {
   eyebrow: string;
   headline: string;
@@ -112,6 +126,7 @@ export function applyNavLabels(items: readonly NavItem[], labels: Record<string,
 }
 
 export interface EditableContent {
+  announcement: Announcement;
   hero: { eyebrow: string; headline: string; subtitle: string };
   status: string;
   services: string[];
@@ -130,6 +145,7 @@ export interface EditableContent {
 
 /** What the public pages render. */
 export interface SiteContent {
+  announcement: Announcement;
   hero: EditableContent["hero"];
   status: string;
   services: string[];
@@ -151,6 +167,7 @@ const STATUSES: WorkStatus[] = ["live", "in-development", "planning"];
 
 export function defaultEditable(): EditableContent {
   return {
+    announcement: { ...announcement },
     hero: { eyebrow: hero.eyebrow, headline: hero.headline, subtitle: hero.subtitle },
     status: site.status,
     services: [...services],
@@ -175,6 +192,7 @@ export const isTodoText = (s: string | null | undefined) => !s || !s.trim() || /
 /** Overrides merged over the defaults. Unknown works/founders are ignored; missing ones keep defaults. */
 export function applyEditable(e: EditableContent): SiteContent {
   return {
+    announcement: { ...e.announcement },
     hero: { ...e.hero },
     status: e.status,
     services: e.services,
@@ -295,6 +313,19 @@ export function sanitizeEditable(input: unknown): { value: EditableContent; erro
 
   const h = obj(i.hero);
   const value: EditableContent = {
+    announcement: (() => {
+      const o = obj(i.announcement);
+      const mode = ANNOUNCEMENT_MODES.includes(o.mode as AnnouncementMode) ? (o.mode as AnnouncementMode) : d.announcement.mode;
+      if (o.mode !== undefined && o.mode !== mode) errors["announcement.mode"] = "Choose Off, Pop-up or Heading.";
+      return {
+        mode,
+        headline: text(o.headline, "announcement.headline", LIMITS.short, errors),
+        body: text(o.body, "announcement.body", LIMITS.medium, errors),
+        bookLabel: text(o.bookLabel, "announcement.bookLabel", 30, errors),
+        emailLabel: text(o.emailLabel, "announcement.emailLabel", 30, errors),
+        emailSubject: text(o.emailSubject, "announcement.emailSubject", LIMITS.short, errors),
+      };
+    })(),
     hero: {
       eyebrow: text(h.eyebrow, "hero.eyebrow", LIMITS.short, errors),
       headline: text(h.headline, "hero.headline", LIMITS.short, errors),
@@ -395,7 +426,11 @@ export function mergeSaved(saved: unknown): EditableContent {
   const d = defaultEditable();
   const s = obj(saved);
   const pick = <K extends keyof EditableContent>(k: K) => (s[k] === undefined ? d[k] : s[k]);
+  const sNav = obj(s.nav);
+  // Join moved from "/#join" to "/studio#join": carry an older saved label over to the new key.
+  const navSaved = typeof sNav.join === "string" && sNav["studio-join"] === undefined ? { ...sNav, "studio-join": sNav.join } : sNav;
   const candidate = {
+    announcement: { ...d.announcement, ...obj(s.announcement) },
     hero: { ...d.hero, ...obj(s.hero) },
     status: pick("status"),
     services: pick("services"),
@@ -427,7 +462,7 @@ export function mergeSaved(saved: unknown): EditableContent {
     ),
     join: { ...d.join, ...obj(s.join) },
     studioCard: { ...d.studioCard, ...obj(s.studioCard) },
-    nav: { ...d.nav, ...obj(s.nav) },
+    nav: { ...d.nav, ...navSaved },
   };
   // Whatever was saved passed validation then; re-sanitize anyway and fall back per field on errors.
   const { value, errors } = sanitizeEditable(candidate);
