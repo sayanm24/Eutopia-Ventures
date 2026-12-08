@@ -57,7 +57,7 @@ export const site = {
   name: "EUTOPIA VENTURES",
   shortName: "EUTOPIA",
   description:
-    "EUTOPIA VENTURES is a founder-led studio in Kolkata, India. We design and build digital products: web apps, AI products and brands.",
+    "EUTOPIA VENTURES is a founder-led studio in Kolkata, India. We build ventures, brands, experiences and digital products: web apps, AI products, brand identities and fan experiences.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   email: "team.eutopiaventures@gmail.com",
   phone: null as string | null, // hidden while null
@@ -68,20 +68,94 @@ export const site = {
   socials: [] as { label: string; href: string }[], // TODO: company socials
 } as const;
 
-export const nav = [
-  { label: "Home", href: "#home" },
-  { label: "Works", href: "#works" },
-  { label: "About", href: "#about" },
-  { label: "Process", href: "#process" },
-  { label: "FAQ", href: "#faq" },
-  { label: "Contact", href: "#contact" },
-] as const;
+// ---------- Pages, sections and visibility (contract: docs/PLAN-restructure.md 3.1 / 3.4) ----------
+
+export type PageKey = "experiences" | "studio"; // "/" (home) can never be hidden
+export type ItemKey = "statusBadge"; // the "Open for projects" badge everywhere
+export const sectionKeys = {
+  home: ["cardShowcase", "experiencesSpotlight", "studioCard", "works", "trailer", "join", "whyUs", "founders", "faq", "askAi", "contact"],
+  studio: ["services", "process", "cta"],
+  experiences: ["screenings", "meetups", "merch", "cta"],
+} as const;
+export type SectionPage = keyof typeof sectionKeys; // "home" | "studio" | "experiences"
+export type SectionKey = { [P in SectionPage]: `${P}.${(typeof sectionKeys)[P][number]}` }[SectionPage];
+// e.g. "home.works", "studio.process", "experiences.merch"
+
+export const visibilityDefaults = {
+  pages: { experiences: true, studio: true },
+  sections: Object.fromEntries(
+    Object.entries(sectionKeys).flatMap(([p, ks]) => ks.map((k) => [`${p}.${k}`, true])),
+  ) as Record<SectionKey, boolean>,
+  works: { skyhaze: true, "fandom-fest": true, "eutopia-chat": false, "portfolio-maker": false } as Record<string, boolean>,
+  items: { statusBadge: true },
+};
+
+export type NavIcon = "home" | "works" | "experiences" | "studio" | "join" | "about" | "founders" | "faq" | "contact";
+/** Sidebar link. `section` / `page` tie it to a visibility switch (hidden if either is off). */
+export type NavItem = {
+  label: string;
+  href: string;
+  icon?: NavIcon;
+  section?: SectionKey;
+  page?: PageKey;
+  hidden?: true;
+  children?: readonly NavItem[];
+};
+
+/** One menu for every page, in sidebar order. Hrefs are always absolute ("/#works"). */
+export const nav: readonly NavItem[] = [
+  { label: "Home", href: "/", icon: "home" },
+  { label: "Works", href: "/#works", icon: "works", section: "home.works" },
+  {
+    label: "Experiences",
+    href: "/experiences",
+    icon: "experiences",
+    page: "experiences",
+    children: [
+      { label: "Screenings", href: "/experiences#screenings", section: "experiences.screenings" },
+      { label: "Merch", href: "/experiences#merch", section: "experiences.merch" },
+      { label: "Meetups", href: "/experiences#meetups", section: "experiences.meetups" },
+    ],
+  },
+  {
+    label: "Studio",
+    href: "/studio",
+    icon: "studio",
+    page: "studio",
+    children: [
+      { label: "Services", href: "/studio#services", section: "studio.services" },
+      { label: "Process", href: "/studio#process", section: "studio.process" },
+      { label: "Join", href: "/#join", section: "home.join" },
+    ],
+  },
+  { label: "About", href: "/#about", icon: "about", section: "home.whyUs" },
+  { label: "Founders", href: "/#founders", icon: "founders", section: "home.founders" },
+  { label: "FAQ", href: "/#faq", icon: "faq", section: "home.faq" },
+  { label: "Contact", href: "/#contact", icon: "contact", section: "home.contact" },
+];
+
+/** "Join" section: anyone can write to us to join the team. */
+export const join = {
+  eyebrow: "Join",
+  headline: "Want to build with us?",
+  body: "We are two founders, and we like meeting people who make things. Tell us what you do and what you would want to work on.",
+} as const;
+
+/**
+ * Business card, back side. Phone numbers are stored only as Morse (one group per digit), so no
+ * readable number is in the page or the code. Morse is a code, not encryption: anyone can decode it.
+ * To take a number off the card, set its value to "".
+ */
+export const cardMorse: Record<FounderId, string> = {
+  debanjan: "--... ----. ---.. ----- ---.. -.... ..... .---- --... ....-",
+  sayan: "---.. ----- .---- --... --... -.... -.... ..--- .---- .----",
+};
 
 export const hero = {
-  eyebrow: "Founder-led product studio · Kolkata",
-  headline: "We design and build digital products, end to end.",
+  eyebrow: "Founder-led venture studio · Kolkata",
+  headline: "We build ventures, brands, experiences and digital products.",
   subtitle:
-    "Two founders who design and write the code: web apps, AI products and brands, from first sketch to shipped product.",
+    "Two founders who design and write the code: web apps, AI products, brands and fan experiences, from first sketch to launch.",
 } as const;
 
 export const services = [
@@ -105,18 +179,18 @@ export const works: Work[] = [
   },
   {
     id: "fandom-fest",
-    name: "Fandom Fest",
-    oneLiner: "TODO: one-line description.",
+    name: "EUTOPIA Experiences",
+    oneLiner: "Experiential Entertainment & Fandom Commerce",
     tags: [], // TODO
     status: "in-development",
     year: null,
-    url: null,
+    url: "/experiences",
     visual: { from: "#2A0F1F", to: "#6B1E3A", accent: "#F3D98E" },
   },
   {
     id: "eutopia-chat",
     name: "EUTOPIA Chat", // TODO: confirm final name
-    oneLiner: "A real-time chat app, like WhatsApp but more advanced.",
+    oneLiner: "",
     tags: ["Real-time", "Messaging"],
     status: "in-development",
     year: null,
@@ -144,10 +218,36 @@ export const statusLabel: Record<WorkStatus, string> = {
 /** Chapters of the hero studio loop, in order (8 s each). Status comes from `works`. */
 export const studioStory = [
   { workId: "skyhaze", name: "SkyHaze", build: "Building SkyHaze", business: "Planning the launch" },
-  { workId: "fandom-fest", name: "EUTOPIA Fandom Fest", build: "Building Fandom Fest", business: "Talking to partners" },
+  { workId: "fandom-fest", name: "EUTOPIA Experiences", build: "Building EUTOPIA Experiences", business: "Talking to partners" },
   { workId: "eutopia-chat", name: "EUTOPIA Chat", build: "Building EUTOPIA Chat", business: "Listening to users" },
   { workId: "portfolio-maker", name: "EUTOPIA Portfolio", build: "Prototyping Portfolio", business: "Handling sales" },
 ] as const;
+
+/** /experiences page + home spotlight card. Admin-editable (lib/content-schema.ts). Facts only: in development. */
+export const experiences = {
+  eyebrow: "EUTOPIA Experiences",
+  headline: "Experiential entertainment & fandom commerce",
+  intro:
+    "Cinema screenings, anime meetups and pre-order merch drops for fans. EUTOPIA Experiences is in development; this is what we are building.",
+  screenings: { title: "Cinema screenings", body: "Fan screenings on the big screen, watched together with people who love the same stories." },
+  meetups: { title: "Anime meetups", body: "In-person meetups where anime fans come together around the shows they love." },
+  merch: { title: "Pre-order merch drops", body: "Limited merch drops you pre-order, so each run is made for the fans who want it." },
+  cta: { headline: "Want to be part of it?", body: "Tell us what you would like to see, or talk to us about working together." },
+  spotlight: {
+    eyebrow: "EUTOPIA Experiences",
+    headline: "Experiential entertainment & fandom commerce",
+    body: "Cinema screenings, anime meetups and pre-order merch drops for fans. In development.",
+    linkLabel: "Explore Experiences",
+  },
+};
+
+/** Home card linking to /studio (not admin-editable). */
+export const studioCard = {
+  eyebrow: "EUTOPIA Studio",
+  headline: "Design and code for your product",
+  body: "Web apps, websites, AI products and brands, designed and built by the two founders, with a week-by-week plan.",
+  linkLabel: "Explore the Studio",
+} as const;
 
 export const trailer = {
   title: "SkyHaze — product trailer",
@@ -225,13 +325,11 @@ export const processTracks: ProcessTrack[] = [
     label: "Branding",
     weeks: 4,
     steps: [
-      { name: "Discovery", start: 1, end: 1, summary: "Who you are, who you serve and how you want to feel.", points: ["Brand workshop", "References and competitors"] },
-      { name: "UX flows", start: 1, end: 1, summary: "Where the brand will live: site, product, social, print.", points: ["Touchpoint map"] },
-      { name: "Live prototype", start: 2, end: 2, summary: "Concepts shown in real contexts, not just on a white page.", points: ["Several directions to compare"], aiAccelerated: true },
-      { name: "UI & design system", start: 2, end: 3, summary: "Logo, type, colour and usage rules.", points: ["Identity system", "Brand guidelines"] },
-      { name: "Backend & integrations", start: 3, end: 3, summary: "Assets prepared for web, product and print.", points: ["Export kits", "Templates"] },
-      { name: "QA & launch", start: 3, end: 4, summary: "Final files and roll-out.", points: ["Final asset delivery"] },
-      { name: "Support", start: 4, end: 4, summary: "Help applying the brand afterwards.", points: ["Ongoing design help"], ongoing: true },
+      { name: "Discovery & audit", start: 1, end: 1, summary: "Who you are, who you serve, and where your current brand stands.", points: ["Brand workshop", "Audit of existing assets", "References and competitors"] },
+      { name: "Strategy & naming", start: 1, end: 2, summary: "Positioning, tone of voice and, when needed, a name.", points: ["Positioning and tone of voice", "Naming options when needed"] },
+      { name: "Identity design", start: 2, end: 3, summary: "Logo, type and colour, shown in real contexts, not just on a white page.", points: ["Several directions to compare", "Logo, typography, colour"], aiAccelerated: true },
+      { name: "Guidelines & assets", start: 3, end: 4, summary: "Usage rules and files prepared for web, product and print.", points: ["Brand guidelines", "Export kits and templates"] },
+      { name: "Rollout", start: 4, end: 4, summary: "Final delivery and help applying the brand afterwards.", points: ["Final asset delivery", "Ongoing design help"], ongoing: true },
     ],
   },
 ];
@@ -276,7 +374,7 @@ export const faq: FaqItem[] = [
   },
   {
     q: "How long does a project take?",
-    a: "It depends on scope. After the first call we send a week-by-week plan, like the one in our process section, so you know what happens when.",
+    a: "It depends on scope. After the first call we send a week-by-week plan, like the one on our Studio page, so you know what happens when.",
   },
   {
     q: "How do we start working together?",

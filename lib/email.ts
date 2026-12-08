@@ -4,6 +4,7 @@ import { booking as bookingCopy, founders, site } from "@/content/site";
 import { buildIcs } from "@/lib/ics";
 import { IST } from "@/lib/slots";
 import type { Booking } from "@/lib/types";
+import type { JoinInput } from "@/lib/validate";
 
 const apiKey = process.env.RESEND_API_KEY;
 const from = process.env.EMAIL_FROM || `${site.name} <onboarding@resend.dev>`;
@@ -120,6 +121,33 @@ export async function sendCancellationEmails(b: Booking) {
         `<p style="margin:0 0 8px;line-height:1.6;color:#c9c1b2">We had to cancel this call. Sorry about that. Book a new time on our site, or reply to this email.</p>${details(b, b.timeZone)}`,
       ),
       attachments: [ics(b, true)],
+    })
+    .catch((e) => ({ error: e }));
+  if (res.error) console.error("[email]", res.error);
+  return !res.error;
+}
+
+/** Tells the team about a "Join" message. Never throws: returns whether it was sent. */
+export async function sendJoinEmail(j: JoinInput): Promise<boolean> {
+  if (!apiKey) {
+    console.warn("[email] RESEND_API_KEY not set; skipped join email");
+    return false;
+  }
+  const res = await new Resend(apiKey).emails
+    .send({
+      from,
+      to: notify,
+      replyTo: j.email,
+      subject: `Wants to join: ${j.name.replace(/\s+/g, " ")}`,
+      html: layout(
+        `${esc(j.name)} wants to join`,
+        `<table role="presentation" style="margin:8px 0 0">
+${row("Email", `<a href="mailto:${esc(j.email)}" style="color:#f3d98e">${esc(j.email)}</a>`)}
+${row("Does", esc(j.role))}
+${j.link ? row("Work", `<a href="${esc(j.link)}" style="color:#f3d98e">${esc(j.link)}</a>`) : ""}
+</table>
+<p style="margin:16px 0 0;padding:16px;border-radius:12px;background:#0d0d0e;line-height:1.6;white-space:pre-wrap">${esc(j.message)}</p>`,
+      ),
     })
     .catch((e) => ({ error: e }));
   if (res.error) console.error("[email]", res.error);

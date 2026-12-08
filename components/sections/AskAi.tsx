@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { aiMark } from "@/components/ui/BrandIcons";
 import { askAi } from "@/content/site";
 
 async function copy(text: string) {
@@ -40,7 +41,7 @@ export function AskAi() {
   };
 
   return (
-    <section aria-labelledby="askai-title" className="px-4 py-24 sm:px-6 sm:py-28">
+    <section id="askai" aria-labelledby="askai-title" className="px-4 py-24 sm:px-6 sm:py-28">
       <div className="hairline relative mx-auto max-w-[1240px] overflow-hidden rounded-[2rem] bg-surface p-7 sm:p-12">
         <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-20 size-[28rem] rounded-full bg-gold/10 blur-3xl" />
         <div className="relative grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
@@ -78,7 +79,10 @@ export function AskAi() {
                       onClick={prefill ? undefined : () => onCopyOpen(t.name)}
                       className="sheen group flex h-12 items-center justify-between gap-2 rounded-full border border-line px-4 text-sm text-cream transition-colors hover:border-gold/60 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                     >
-                      <span className="truncate">{t.name}</span>
+                      <span className="flex min-w-0 items-center gap-2">
+                        <span className="shrink-0 text-gold-light">{aiMark(t.name, "size-5")}</span>
+                        <span className="truncate">{t.name}</span>
+                      </span>
                       <span aria-hidden className="text-xs text-muted group-hover:text-gold-light">
                         {prefill ? "↗" : "⧉ ↗"}
                       </span>

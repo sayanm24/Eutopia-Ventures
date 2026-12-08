@@ -4,7 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { TimeIn } from "@/components/ui/Clock";
-import { site, statusLabel, studioStory, works as defaultWorks, type Work } from "@/content/site";
+import { HiddenTag } from "@/components/ui/HiddenTag";
+import { site, statusLabel, studioStory, works as defaultWorks } from "@/content/site";
+import type { ShownWork } from "@/lib/visibility-schema";
 import "./hero-scene.css";
 
 /**
@@ -14,7 +16,7 @@ import "./hero-scene.css";
 const CHAPTER = 8;
 const POSTER = "/media/studio-poster.jpg";
 
-export function StudioScene({ works = defaultWorks }: { works?: Work[] }) {
+export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
   const root = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const bars = useRef<(HTMLSpanElement | null)[]>([]);
@@ -171,9 +173,14 @@ export function StudioScene({ works = defaultWorks }: { works?: Work[] }) {
       </div>
 
       {/* Story timeline */}
-      <ol className="grid grid-cols-2 border-t border-line lg:grid-cols-4" aria-label="What we built, in order">
+      <ol
+        className="grid grid-cols-2 border-t border-line lg:grid-cols-[repeat(var(--n),minmax(0,1fr))]"
+        style={{ "--n": Math.max(1, studioStory.filter((c) => works.some((w) => w.id === c.workId)).length) } as React.CSSProperties}
+        aria-label="What we built, in order"
+      >
         {studioStory.map((c, i) => {
           const work = works.find((w) => w.id === c.workId);
+          if (!work) return null; // hidden work: its chapter label is omitted (the baked-in video still plays it)
           const on = i === active;
           return (
             <li key={c.workId}>
@@ -197,7 +204,10 @@ export function StudioScene({ works = defaultWorks }: { works?: Work[] }) {
                 >
                   {c.name}
                 </span>
-                {work && <span className="mt-0.5 block text-sm text-muted">{statusLabel[work.status]}</span>}
+                <span className="mt-0.5 flex items-center gap-2 text-sm text-muted">
+                  {statusLabel[work.status]}
+                  {work.hidden && <HiddenTag inline label="Hidden" />}
+                </span>
               </button>
             </li>
           );

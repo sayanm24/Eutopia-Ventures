@@ -1,0 +1,51 @@
+import { Sidebar } from "@/components/layout/Sidebar";
+import { Contact, Footer } from "@/components/sections/Contact";
+import { Process } from "@/components/sections/Process";
+import { Services } from "@/components/sections/Services";
+import { Gate, HiddenPageNotice, statusFor } from "@/components/views/gate";
+import { nav as siteNav, studioCard } from "@/content/site";
+import { getSiteContent } from "@/lib/content";
+import { getVisibility } from "@/lib/visibility";
+import { filterNav, itemShown, pageShown, sectionShown } from "@/lib/visibility-schema";
+
+/** /studio: the product studio (services, process, call to action). */
+export async function StudioView({ preview }: { preview: boolean }) {
+  const [c, v] = await Promise.all([getSiteContent(), getVisibility()]);
+  const nav = filterNav(siteNav, v, preview);
+  const status = statusFor(itemShown(v, "statusBadge", preview), c.status);
+  const s = (key: Parameters<typeof sectionShown>[1]) => sectionShown(v, key, preview);
+
+  return (
+    <>
+      <Sidebar nav={nav} status={status} />
+      <HiddenPageNotice shown={pageShown(v, "studio", preview)} />
+      <main className="beside-rail">
+        <section id="home" aria-labelledby="studio-title" className="relative overflow-hidden px-4 pt-36 sm:px-6 sm:pt-48 lg:pt-28">
+          <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[50rem] -translate-x-1/2 rounded-full bg-gold/[0.07] blur-3xl" />
+          <div className="relative mx-auto max-w-[1240px]">
+            <p className="eyebrow">
+              <span className="text-gold">✦</span> {studioCard.eyebrow}
+            </p>
+            <h1
+              id="studio-title"
+              className="mt-6 max-w-[18ch] font-display text-[clamp(2.6rem,7vw,6.2rem)] font-medium leading-[0.95] tracking-[-0.03em] text-cream"
+            >
+              {studioCard.headline}
+            </h1>
+            <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted">{studioCard.body}</p>
+          </div>
+        </section>
+        <Gate shown={s("studio.services")}>
+          <Services services={c.services} />
+        </Gate>
+        <Gate shown={s("studio.process")}>
+          <Process />
+        </Gate>
+        <Gate shown={s("studio.cta")}>
+          <Contact cta={c.cta} status={status} />
+        </Gate>
+      </main>
+      <Footer founders={c.founders} nav={nav} />
+    </>
+  );
+}

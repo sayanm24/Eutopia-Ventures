@@ -20,7 +20,7 @@ test("rejects bad links, years and photo paths; drops empty rows", () => {
   input.faq.push({ q: "", a: "" });
   input.hero.headline = "   ";
   const { value, errors } = sanitizeEditable(input);
-  assert.equal(errors["works.skyhaze.url"], "Use a full https:// link.");
+  assert.equal(errors["works.skyhaze.url"], "Use a full https:// link or a site path like /experiences.");
   assert.ok(errors["works.skyhaze.year"]);
   assert.ok(errors["founders.sayan.photo"]);
   assert.ok(errors[`founders.sayan.socials.${d.founders.sayan.socials.length + 1}.href`]);
@@ -49,4 +49,24 @@ test("old or partial saved data falls back to defaults per field", () => {
   assert.equal(merged.works.skyhaze.name, d.works.skyhaze.name);
   assert.deepEqual(merged.faq, d.faq);
   assert.deepEqual(mergeSaved(undefined), d);
+});
+
+test("experiences: required fields, internal work links, partial saved blocks", () => {
+  const input = defaultEditable();
+  input.experiences.merch.title = " ";
+  input.works.skyhaze.url = "/experiences";
+  input.works["fandom-fest"].url = "//evil.example";
+  const { value, errors } = sanitizeEditable(input);
+  assert.equal(errors["experiences.merch.title"], "Required.");
+  assert.equal(errors["works.skyhaze.url"], undefined);
+  assert.ok(errors["works.fandom-fest.url"]);
+  assert.equal(value.works.skyhaze.url, "/experiences");
+
+  const d = defaultEditable();
+  const merged = mergeSaved({ experiences: { headline: "New headline", meetups: { body: "Edited." } } });
+  assert.equal(merged.experiences.headline, "New headline");
+  assert.equal(merged.experiences.meetups.body, "Edited.");
+  assert.equal(merged.experiences.meetups.title, d.experiences.meetups.title);
+  assert.deepEqual(merged.experiences.spotlight, d.experiences.spotlight);
+  assert.deepEqual(mergeSaved({ hero: d.hero }).experiences, d.experiences); // old docs without the block
 });

@@ -54,6 +54,26 @@ function Card({ title, note, children }: { title: string; note?: string; childre
   );
 }
 
+/** Single required text field bound to an error path (input, or textarea when `multiline`). */
+function TextField({ label, path, max, value, error, onChange, multiline = false }: { label: string; path: string; max: number; value: string; error: (path: string) => string | undefined; onChange: (v: string) => void; multiline?: boolean }) {
+  const err = error(path);
+  return (
+    <Field label={label} error={err}>
+      {multiline ? (
+        <textarea rows={3} className={input} aria-invalid={!!err} maxLength={max} value={value} onChange={(ev) => onChange(ev.target.value)} />
+      ) : (
+        <input className={input} aria-invalid={!!err} maxLength={max} value={value} onChange={(ev) => onChange(ev.target.value)} />
+      )}
+    </Field>
+  );
+}
+
+const EXP_BLOCKS = [
+  { key: "screenings", label: "Screenings" },
+  { key: "meetups", label: "Meetups" },
+  { key: "merch", label: "Merch" },
+] as const;
+
 const small = "rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-gold/50 hover:text-cream disabled:opacity-40";
 
 export default function ContentPage() {
@@ -206,12 +226,42 @@ export default function ContentPage() {
                           <input className={input} aria-invalid={!!e(`${p}.year`)} inputMode="numeric" placeholder="2026" maxLength={4} value={w.year} onChange={(ev) => edit((d) => void (d.works[id].year = ev.target.value))} />
                         </Field>
                       </div>
-                      <Field label="Link" error={e(`${p}.url`)} hint="Leave empty if it isn’t public yet.">
-                        <input className={input} aria-invalid={!!e(`${p}.url`)} type="url" placeholder="https://" value={w.url} onChange={(ev) => edit((d) => void (d.works[id].url = ev.target.value))} />
+                      <Field label="Link" error={e(`${p}.url`)} hint="An https:// link or a site page like /experiences. Leave empty if it isn’t public yet.">
+                        <input className={input} aria-invalid={!!e(`${p}.url`)} type="text" inputMode="url" placeholder="https:// or /experiences" value={w.url} onChange={(ev) => edit((d) => void (d.works[id].url = ev.target.value))} />
                       </Field>
                     </div>
                   );
                 })}
+              </div>
+            </Card>
+
+            <Card title="EUTOPIA Experiences" note="The /experiences page and its card on the home page. All fields are required.">
+              <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid gap-4 rounded-xl border border-line p-4">
+                  <p className="font-display text-lg text-cream">Page top</p>
+                  <TextField label="Small line above the headline" path="experiences.eyebrow" max={LIMITS.short} value={draft.experiences.eyebrow} error={e} onChange={(v) => edit((d) => void (d.experiences.eyebrow = v))} />
+                  <TextField label="Headline" path="experiences.headline" max={LIMITS.short} value={draft.experiences.headline} error={e} onChange={(v) => edit((d) => void (d.experiences.headline = v))} />
+                  <TextField label="Intro" path="experiences.intro" max={LIMITS.medium} multiline value={draft.experiences.intro} error={e} onChange={(v) => edit((d) => void (d.experiences.intro = v))} />
+                </div>
+                {EXP_BLOCKS.map(({ key, label }) => (
+                  <div key={key} className="grid gap-4 rounded-xl border border-line p-4">
+                    <p className="font-display text-lg text-cream">{label}</p>
+                    <TextField label="Title" path={`experiences.${key}.title`} max={LIMITS.short} value={draft.experiences[key].title} error={e} onChange={(v) => edit((d) => void (d.experiences[key].title = v))} />
+                    <TextField label="Text" path={`experiences.${key}.body`} max={LIMITS.medium} multiline value={draft.experiences[key].body} error={e} onChange={(v) => edit((d) => void (d.experiences[key].body = v))} />
+                  </div>
+                ))}
+                <div className="grid gap-4 rounded-xl border border-line p-4">
+                  <p className="font-display text-lg text-cream">Call to action</p>
+                  <TextField label="Headline" path="experiences.cta.headline" max={LIMITS.short} value={draft.experiences.cta.headline} error={e} onChange={(v) => edit((d) => void (d.experiences.cta.headline = v))} />
+                  <TextField label="Text" path="experiences.cta.body" max={LIMITS.medium} multiline value={draft.experiences.cta.body} error={e} onChange={(v) => edit((d) => void (d.experiences.cta.body = v))} />
+                </div>
+                <div className="grid gap-4 rounded-xl border border-line p-4">
+                  <p className="font-display text-lg text-cream">Home page card</p>
+                  <TextField label="Small line above the headline" path="experiences.spotlight.eyebrow" max={LIMITS.short} value={draft.experiences.spotlight.eyebrow} error={e} onChange={(v) => edit((d) => void (d.experiences.spotlight.eyebrow = v))} />
+                  <TextField label="Headline" path="experiences.spotlight.headline" max={LIMITS.short} value={draft.experiences.spotlight.headline} error={e} onChange={(v) => edit((d) => void (d.experiences.spotlight.headline = v))} />
+                  <TextField label="Text" path="experiences.spotlight.body" max={LIMITS.medium} multiline value={draft.experiences.spotlight.body} error={e} onChange={(v) => edit((d) => void (d.experiences.spotlight.body = v))} />
+                  <TextField label="Link label" path="experiences.spotlight.linkLabel" max={LIMITS.short} value={draft.experiences.spotlight.linkLabel} error={e} onChange={(v) => edit((d) => void (d.experiences.spotlight.linkLabel = v))} />
+                </div>
               </div>
             </Card>
 

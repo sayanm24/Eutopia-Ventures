@@ -14,7 +14,7 @@ export function Faq({ faq = defaultFaq }: { faq?: FaqItem[] }) {
   return (
     <section id="faq" aria-labelledby="faq-title" className="px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+        <div className="lg:sticky lg:top-20 lg:self-start">
           <p className="eyebrow">
             <span className="text-gold">✦</span> FAQ
           </p>

@@ -1,0 +1,77 @@
+import { Sidebar } from "@/components/layout/Sidebar";
+import { AskAi } from "@/components/sections/AskAi";
+import { Contact, Footer } from "@/components/sections/Contact";
+import { ExperiencesSpotlight } from "@/components/sections/ExperiencesSpotlight";
+import { Faq } from "@/components/sections/Faq";
+import { Founders } from "@/components/sections/Founders";
+import { Hero } from "@/components/sections/Hero";
+import { Join } from "@/components/sections/Join";
+import { StudioCard } from "@/components/sections/StudioCard";
+import { Trailer } from "@/components/sections/Trailer";
+import { WhyUs } from "@/components/sections/WhyUs";
+import { Works } from "@/components/sections/Works";
+import { Gate, statusFor } from "@/components/views/gate";
+import { BusinessCard } from "@/components/ui/BusinessCard";
+import { QrCode } from "@/components/ui/QrCode";
+import { nav as siteNav, site } from "@/content/site";
+import { getSiteContent } from "@/lib/content";
+import { getVisibility } from "@/lib/visibility";
+import { filterNav, filterWorks, itemShown, sectionShown } from "@/lib/visibility-schema";
+
+/** Home page ("/"). Visitors get the cached version; admins get it via /preview with hidden parts tagged. */
+export async function HomeView({ preview }: { preview: boolean }) {
+  const [c, v] = await Promise.all([getSiteContent(), getVisibility()]);
+  const works = filterWorks(c.works, v, preview);
+  const nav = filterNav(siteNav, v, preview);
+  const status = statusFor(itemShown(v, "statusBadge", preview), c.status);
+  const s = (key: Parameters<typeof sectionShown>[1]) => sectionShown(v, key, preview);
+
+  const cardShown = s("home.cardShowcase");
+  const card = cardShown ? (
+    <Gate shown={cardShown}>
+      <BusinessCard founders={c.founders} qr={<QrCode value={site.url} paper="#d9b25c" className="w-full" />} />
+    </Gate>
+  ) : undefined;
+
+  return (
+    <>
+      <Sidebar nav={nav} status={status} />
+      <main className="beside-rail">
+        <Hero hero={c.hero} works={works} card={card} />
+        <Gate shown={s("home.experiencesSpotlight")}>
+          <ExperiencesSpotlight spotlight={c.experiences.spotlight} />
+        </Gate>
+        <Gate shown={s("home.studioCard")}>
+          <StudioCard />
+        </Gate>
+        {works.length > 0 && (
+          <Gate shown={s("home.works")}>
+            <Works works={works} />
+          </Gate>
+        )}
+        <Gate shown={s("home.trailer")}>
+          <Trailer />
+        </Gate>
+        <Gate shown={s("home.join")}>
+          <Join />
+        </Gate>
+        <Gate shown={s("home.whyUs")}>
+          <WhyUs />
+        </Gate>
+        <Gate shown={s("home.founders")}>
+          <Founders founders={c.founders} />
+        </Gate>
+        <Gate shown={s("home.faq")}>
+          <Faq faq={c.faq} />
+        </Gate>
+        <Gate shown={s("home.askAi")}>
+          <AskAi />
+        </Gate>
+        <Gate shown={s("home.contact")}>
+          <Contact cta={c.cta} status={status} />
+        </Gate>
+      </main>
+      <Footer founders={c.founders} nav={nav} />
+    </>
+  );
+}

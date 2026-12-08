@@ -5,7 +5,7 @@ import QRCode from "qrcode";
  * `logo` (an SVG path in a 24×24 box) is drawn in the centre on a cream patch;
  * error correction goes to H (30%) so the covered modules are recovered.
  */
-export function QrCode({ value, logo, className }: { value: string; logo?: string; className?: string }) {
+export function QrCode({ value, logo, className, paper = "#f4ecd8" }: { value: string; logo?: string; className?: string; paper?: string }) {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: logo ? "H" : "M" });
   const n = modules.size;
   const quiet = 2;
@@ -22,11 +22,11 @@ export function QrCode({ value, logo, className }: { value: string; logo?: strin
   const icon = patch - 2;
   return (
     <svg viewBox={`0 0 ${s} ${s}`} shapeRendering="crispEdges" aria-hidden className={className}>
-      <rect width={s} height={s} fill="#f4ecd8" />
+      <rect width={s} height={s} fill={paper} />
       <path d={d} fill="#0b0b0c" />
       {logo && (
         <>
-          <rect x={p0} y={p0} width={patch} height={patch} rx={1} fill="#f4ecd8" />
+          <rect x={p0} y={p0} width={patch} height={patch} rx={1} fill={paper} />
           <svg x={p0 + 1} y={p0 + 1} width={icon} height={icon} viewBox="0 0 24 24" shapeRendering="geometricPrecision">
             <path d={logo} fill="#0b0b0c" />
           </svg>

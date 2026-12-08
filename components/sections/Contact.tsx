@@ -3,7 +3,7 @@
 import { LogoLockup } from "@/components/brand/Logo";
 import { LetsTalkButton } from "@/components/ui/Buttons";
 import { formatTime, useNow } from "@/components/ui/Clock";
-import { cta as defaultCta, founders as defaultFounders, nav, site, type Founder } from "@/content/site";
+import { cta as defaultCta, founders as defaultFounders, nav as siteNav, site, type Founder, type NavItem } from "@/content/site";
 
 /** Minutes between two time zones at a given instant (b - a). */
 function offsetMinutes(d: Date, a: string, b: string) {
@@ -23,7 +23,7 @@ function diffLabel(min: number) {
   return min > 0 ? `${span} ahead of you` : `${span} behind you`;
 }
 
-export function Contact({ cta = defaultCta, status = site.status }: { cta?: { headline: string }; status?: string }) {
+export function Contact({ cta = defaultCta, status = site.status }: { cta?: { headline: string }; status?: string | null }) {
   const now = useNow(1000);
   const visitorTz = typeof Intl !== "undefined" ? Intl.DateTimeFormat().resolvedOptions().timeZone : site.timeZone;
   const offset = now ? offsetMinutes(now, visitorTz, site.timeZone) : 0;
@@ -38,9 +38,11 @@ export function Contact({ cta = defaultCta, status = site.status }: { cta?: { he
       <section id="contact" aria-labelledby="contact-title" className="relative overflow-hidden px-4 pt-24 pb-20 sm:px-6 sm:pt-32">
         <div aria-hidden className="pointer-events-none absolute top-1/3 left-1/2 size-[46rem] -translate-x-1/2 rounded-full bg-gold/[0.07] blur-3xl" />
         <div className="relative mx-auto max-w-[1240px]">
-          <p className="eyebrow">
-            <span className="text-gold">✦</span> {status}
-          </p>
+          {status !== null && (
+            <p className="eyebrow">
+              <span className="text-gold">✦</span> {status}
+            </p>
+          )}
           <h2
             id="contact-title"
             className="mt-6 max-w-[18ch] font-display text-[clamp(2.6rem,7.5vw,6.8rem)] font-medium leading-[0.95] tracking-[-0.03em] text-cream"
@@ -81,10 +83,10 @@ export function Contact({ cta = defaultCta, status = site.status }: { cta?: { he
   );
 }
 
-export function Footer({ founders = defaultFounders }: { founders?: Founder[] }) {
+export function Footer({ founders = defaultFounders, nav = siteNav }: { founders?: Founder[]; nav?: readonly NavItem[] }) {
   const now = useNow(60000);
   return (
-      <footer className="border-t border-line px-4 py-12 sm:px-6">
+      <footer className="beside-rail border-t border-line px-4 py-12 sm:px-6">
         <div className="mx-auto grid max-w-[1240px] gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
           <div>
             <LogoLockup className="w-32" />
@@ -93,7 +95,7 @@ export function Footer({ founders = defaultFounders }: { founders?: Founder[] })
           <nav aria-label="Footer">
             <p className="eyebrow">Explore</p>
             <ul className="mt-4 grid grid-cols-2 gap-2 text-sm">
-              {nav.map((n) => (
+              {nav.filter((n) => !n.hidden).map((n) => (
                 <li key={n.href}>
                   <a href={n.href} className="text-cream/80 transition-colors hover:text-gold-light">
                     {n.label}

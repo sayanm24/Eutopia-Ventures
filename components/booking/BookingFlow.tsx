@@ -413,7 +413,8 @@ function DayGrid({ days, active, onPick }: { days: Map<string, Slot[]>; active: 
   );
 }
 
-function Field({
+export function Field({
+  idPrefix = "bk",
   label,
   name,
   value,
@@ -423,6 +424,8 @@ function Field({
   className = "",
   ...rest
 }: {
+  /** Change it when another form can be on the same page. */
+  idPrefix?: string;
   label: string;
   name: string;
   value: string;
@@ -432,9 +435,10 @@ function Field({
   className?: string;
   type?: string;
   autoComplete?: string;
+  placeholder?: string;
   required?: boolean;
 }) {
-  const id = `bk-${name}`;
+  const id = `${idPrefix}-${name}`;
   const cls = `mt-2 w-full rounded-xl border bg-ink/60 px-4 py-3 text-cream placeholder:text-muted/60 outline-none transition-colors focus:border-gold/70 ${
     error ? "border-red-400/70" : "border-line"
   }`;

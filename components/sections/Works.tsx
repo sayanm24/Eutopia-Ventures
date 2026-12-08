@@ -2,18 +2,20 @@
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
+import { HiddenTag } from "@/components/ui/HiddenTag";
 import { statusLabel, works as defaultWorks, type Work } from "@/content/site";
+import type { ShownWork } from "@/lib/visibility-schema";
 
 const isTodo = (s: string | null | undefined) => !s || s.trim().startsWith("TODO");
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Selected works: sticky cards that stack as you scroll. */
-export function Works({ works = defaultWorks }: { works?: Work[] }) {
+export function Works({ works = defaultWorks }: { works?: ShownWork[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
   return (
-    <section id="works" aria-labelledby="works-title" className="px-4 pt-28 pb-16 sm:px-6 sm:pt-36">
+    <section id="works" aria-labelledby="works-title" className="px-4 pt-24 pb-12 [--wk-step:0.75rem] [--wk-top:5rem] sm:px-6 sm:[--wk-step:1.25rem] sm:[--wk-top:6rem] sm:pt-36 sm:pb-16">
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
@@ -32,7 +34,7 @@ export function Works({ works = defaultWorks }: { works?: Work[] }) {
           </p>
         </div>
 
-        <div ref={ref} className="mt-14 sm:mt-20">
+        <div ref={ref} className="mt-10 sm:mt-20">
           {works.map((w, i) => (
             <WorkCard key={w.id} work={w} index={i} total={works.length} progress={scrollYProgress} />
           ))}
@@ -48,7 +50,7 @@ function WorkCard({
   total,
   progress,
 }: {
-  work: Work;
+  work: ShownWork;
   index: number;
   total: number;
   progress: MotionValue<number>;
@@ -64,8 +66,8 @@ function WorkCard({
 
   return (
     <div
-      className={`sticky ${isLast ? "" : "pb-[12vh]"}`}
-      style={{ top: `calc(6rem + ${index * 1.25}rem)` }}
+      className={`sticky ${isLast ? "" : "pb-[6vh] sm:pb-[12vh]"}`}
+      style={{ top: `calc(var(--wk-top) + ${index} * var(--wk-step))` }}
     >
       <motion.article
         style={{ scale, transformOrigin: "50% 0%" }}
@@ -78,6 +80,7 @@ function WorkCard({
             <span className="eyebrow">
               {pad(index + 1)} / {pad(total)}
             </span>
+            {work.hidden && <HiddenTag inline />}
             <StatusPill status={work.status} />
           </div>
 
@@ -105,15 +108,14 @@ function WorkCard({
             {work.url ? (
               <a
                 href={work.url}
-                target="_blank"
-                rel="noopener noreferrer"
+                {...(work.url.startsWith("/") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                 className="sheen group inline-flex h-11 items-center gap-2 rounded-full border border-gold/60 px-5 text-sm font-medium text-gold-light transition-colors hover:border-gold-light hover:bg-gold/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               >
                 Open {work.name}
                 <span aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
                   ↗
                 </span>
-                <span className="sr-only">(opens in a new tab)</span>
+                {!work.url.startsWith("/") && <span className="sr-only">(opens in a new tab)</span>}
               </a>
             ) : (
               <span className="text-sm text-muted">Not public yet</span>

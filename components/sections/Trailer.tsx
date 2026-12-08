@@ -36,7 +36,7 @@ export function Trailer() {
   const close = useCallback(() => setOpen(false), []);
 
   return (
-    <section aria-labelledby="trailer-title" className="px-4 py-20 sm:px-6 sm:py-28">
+    <section id="trailer" aria-labelledby="trailer-title" className="px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-[1240px]">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>

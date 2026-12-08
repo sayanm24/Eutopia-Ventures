@@ -10,7 +10,11 @@ const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
 export const firebaseAdminConfigured = Boolean(projectId && clientEmail && privateKey);
 
 let app: App | undefined;
-let db: Firestore | undefined;
+
+// Firestore lives as long as the process, but this module can be evaluated more than once
+// (dev hot reload, separate server bundles). settings() may only run once per instance,
+// so the configured instance is kept on globalThis instead of a module variable.
+const g = globalThis as typeof globalThis & { __eutopiaAdminDb?: Firestore };
 
 function adminApp() {
   if (!firebaseAdminConfigured) throw new Error("Firebase Admin is not configured (FIREBASE_PROJECT_ID / CLIENT_EMAIL / PRIVATE_KEY).");
@@ -20,11 +24,16 @@ function adminApp() {
 
 /** Firestore with Admin privileges. Bypasses security rules: every caller must do its own checks. */
 export function adminDb() {
-  if (!db) {
-    db = getFirestore(adminApp());
-    db.settings({ ignoreUndefinedProperties: true });
+  if (!g.__eutopiaAdminDb) {
+    const db = getFirestore(adminApp());
+    try {
+      db.settings({ ignoreUndefinedProperties: true });
+    } catch {
+      // already configured by an earlier evaluation of this module: same instance, same settings
+    }
+    g.__eutopiaAdminDb = db;
   }
-  return db;
+  return g.__eutopiaAdminDb;
 }
 
 export function adminAuth() {

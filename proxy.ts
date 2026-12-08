@@ -4,6 +4,8 @@ import { isMaintenanceOn } from "@/lib/db";
 import { firebaseAdminConfigured } from "@/lib/firebase/admin";
 
 const MAINT_COOKIE = "eu_maint";
+/** Admins browsing a public page are served its preview twin (hidden things shown and tagged). */
+const PREVIEW: Record<string, string> = { "/": "/preview", "/studio": "/preview/studio", "/experiences": "/preview/experiences" };
 
 /**
  * Runs before every page request (Node runtime).
@@ -28,20 +30,37 @@ export async function proxy(req: NextRequest) {
     return NextResponse.next();
   }
 
+  const isPreviewPath = pathname === "/preview" || pathname.startsWith("/preview/");
+  const previewTarget = Object.hasOwn(PREVIEW, pathname) ? PREVIEW[pathname] : null;
+
+  if (isPreviewPath) {
+    // Never reachable by non-admins (or when the store/auth is not configured).
+    const admin = cookie && firebaseAdminConfigured ? await verifyAdminSession(cookie, { checkRevoked: false }) : null;
+    if (!admin) return new NextResponse(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.next({ headers: { "Cache-Control": "private, no-store" } });
+  }
+
   if (pathname === "/maintenance" || !firebaseAdminConfigured) return NextResponse.next();
 
   const on = await isMaintenanceOn(); // cached ~30 s, fails open
-  if (!on) {
-    const res = NextResponse.next();
-    if (req.cookies.has(MAINT_COOKIE)) res.cookies.delete(MAINT_COOKIE);
-    return res;
-  }
 
-  const admin = cookie ? await verifyAdminSession(cookie, { checkRevoked: false }) : null;
-  if (admin) {
-    const res = NextResponse.next();
-    res.cookies.set(MAINT_COOKIE, "1", { path: "/", sameSite: "strict", maxAge: 60 * 60 });
+  // Resolve admin once, and only when it matters (maintenance on, or a previewable page with a session).
+  const admin = cookie && (on || previewTarget) ? await verifyAdminSession(cookie, { checkRevoked: false }) : null;
+
+  const finish = (res: NextResponse) => {
+    if (admin && previewTarget) res.headers.set("Cache-Control", "private, no-store");
+    if (on) res.cookies.set(MAINT_COOKIE, "1", { path: "/", sameSite: "strict", maxAge: 60 * 60 });
+    else if (req.cookies.has(MAINT_COOKIE)) res.cookies.delete(MAINT_COOKIE);
     return res;
+  };
+
+  if (!on || admin) {
+    if (admin && previewTarget) {
+      const url = req.nextUrl.clone();
+      url.pathname = previewTarget;
+      return finish(NextResponse.rewrite(url));
+    }
+    return finish(NextResponse.next());
   }
   const res = NextResponse.rewrite(new URL("/maintenance", req.url), { status: 503 });
   res.headers.set("Retry-After", "1800");

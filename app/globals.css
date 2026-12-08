@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Low screens (small laptops): tighter sidebar so every item fits. */
+@custom-variant short (@media (max-height: 700px));
+
 /* ---------- Design tokens ---------- */
 @theme {
   --color-ink: #0d0d0e;
@@ -13,7 +16,7 @@
   --color-line: rgb(212 169 79 / 0.16);
   --color-line-strong: rgb(212 169 79 / 0.32);
 
-  --font-display: var(--font-clash), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-nexa-serif), ui-serif, Georgia, serif;
   --font-sans: var(--font-satoshi), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
@@ -38,7 +41,36 @@ html {
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+}
+
+/* Keep section titles clear of the floating header when jumping to #anchors. */
+section[id] {
+  scroll-margin-top: 5rem;
+}
+@media (min-width: 640px) {
+  section[id] {
+    scroll-margin-top: 6rem;
+  }
+}
+
+/* Desktop: the sidebar rail replaces the header, so clear it on the left instead of the top. */
+@media (min-width: 1024px) {
+  section[id] {
+    scroll-margin-top: 1rem;
+  }
+  .beside-rail {
+    padding-left: 5.5rem;
+    transition: padding-left 0.5s var(--ease-silk);
+  }
+  /* 300px must match FULL in components/layout/Sidebar.tsx */
+  html[data-side-open] .beside-rail {
+    padding-left: calc(300px + 2.5rem);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .beside-rail {
+      transition: none;
+    }
+  }
 }
 
 body {
@@ -256,4 +288,38 @@ body::before {
     opacity: 0;
     transform: translateY(var(--rise-y, 20px));
   }
+}
+
+/* ---------- Sidebar glass (shape comes from clip-path, so no border or outer shadow here) ---------- */
+.side-glass {
+  background:
+    radial-gradient(90% 30% at 0% 0%, rgb(243 217 142 / 0.14), transparent),
+    linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.02) 55%, rgb(212 169 79 / 0.08)),
+    rgb(13 13 14 / 0.62);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.side-scroll {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.side-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- 3D business card ---------- */
+.biz-paper {
+  background-color: #1b1c1c;
+  background-image:
+    linear-gradient(135deg, rgb(255 255 255 / 0.07), transparent 45%, rgb(0 0 0 / 0.35)),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='p' color-interpolation-filters='sRGB' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4' seed='7' stitchTiles='stitch'/><feDiffuseLighting lighting-color='white' surfaceScale='1.1'><feDistantLight azimuth='225' elevation='58'/></feDiffuseLighting><feComponentTransfer><feFuncR type='linear' slope='0.15'/><feFuncG type='linear' slope='0.152'/><feFuncB type='linear' slope='0.15'/></feComponentTransfer></filter><rect width='260' height='260' filter='url(%23p)'/></svg>");
+}
+/* Foil whose highlight follows the card's angle (--shine: 0% to 100%) */
+.biz-foil {
+  background-image: linear-gradient(115deg, #8a6a2f, #d4a94f 22%, #b98d3c 38%, #fbe9b4 50%, #c99b45 62%, #d4a94f 78%, #8a6a2f);
+  background-size: 260% 100%;
+  background-position: var(--shine, 50%) 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }

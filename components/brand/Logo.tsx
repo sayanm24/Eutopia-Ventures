@@ -12,7 +12,7 @@ export const E_PATH =
 export const U_PATH =
   "M124 0H158V82A24 24 0 0 0 206 82Q206 24 240 0V82A58 58 0 0 1 124 82Z";
 /** Thin cut that splits the leaf/crescent from the U body. */
-const LEAF_CUT = "M174 142Q236 126 236 2";
+export const LEAF_CUT = "M174 142Q236 126 236 2";
 
 type MarkProps = {
   className?: string;

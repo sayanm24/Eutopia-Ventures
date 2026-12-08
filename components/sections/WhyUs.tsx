@@ -16,9 +16,9 @@ export function WhyUs() {
   return (
     <section id="about" aria-labelledby="why-title" className="px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
-        <div className="lg:sticky lg:top-32 lg:self-start">
+        <div className="lg:sticky lg:top-20 lg:self-start">
           <p className="eyebrow">
-            <span className="text-gold">✦</span> Why EUTOPIA
+            <span className="text-gold">✦</span> About
           </p>
           <h2
             id="why-title"

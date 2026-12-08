@@ -3,7 +3,7 @@
  * saves overrides to Firestore (settings/content) and the public site merges them in.
  * Pure module (no server imports) so the admin editor and tests can use it too.
  */
-import { cta, faq, founders, hero, services, site, works, type FaqItem, type Founder, type FounderId, type Work, type WorkStatus } from "@/content/site";
+import { cta, experiences, faq, founders, hero, services, site, works, type FaqItem, type Founder, type FounderId, type Work, type WorkStatus } from "@/content/site";
 
 export interface Social {
   label: string;
@@ -25,6 +25,22 @@ export interface EditableFounder {
   socials: Social[];
 }
 
+export interface TitleBody {
+  title: string;
+  body: string;
+}
+
+export interface ExperiencesContent {
+  eyebrow: string;
+  headline: string;
+  intro: string;
+  screenings: TitleBody;
+  meetups: TitleBody;
+  merch: TitleBody;
+  cta: { headline: string; body: string };
+  spotlight: { eyebrow: string; headline: string; body: string; linkLabel: string };
+}
+
 export interface EditableContent {
   hero: { eyebrow: string; headline: string; subtitle: string };
   status: string;
@@ -33,6 +49,7 @@ export interface EditableContent {
   founders: Record<FounderId, EditableFounder>;
   faq: { q: string; a: string }[];
   cta: { headline: string };
+  experiences: ExperiencesContent;
 }
 
 /** What the public pages render. */
@@ -44,6 +61,7 @@ export interface SiteContent {
   founders: Founder[];
   faq: FaqItem[];
   cta: { headline: string };
+  experiences: EditableContent["experiences"];
 }
 
 export const LIMITS = { short: 120, medium: 300, long: 1200, list: 20 } as const;
@@ -58,6 +76,7 @@ export function defaultEditable(): EditableContent {
     founders: Object.fromEntries(founders.map((f) => [f.id, { bio: f.bio, photo: f.photo, socials: f.socials.map((s) => ({ ...s })) }])) as Record<FounderId, EditableFounder>,
     faq: faq.map((f) => ({ q: f.q, a: f.a })),
     cta: { headline: cta.headline },
+    experiences: structuredClone(experiences),
   };
 }
 
@@ -73,6 +92,7 @@ export function applyEditable(e: EditableContent): SiteContent {
     founders: founders.map((f) => ({ ...f, ...(e.founders[f.id] ?? {}) })),
     faq: e.faq.map((f) => ({ q: f.q, a: f.a, ...(isTodoText(f.a) ? { todo: true } : {}) })),
     cta: e.cta,
+    experiences: e.experiences,
   };
 }
 
@@ -99,11 +119,41 @@ const isHttps = (s: string) => {
   }
 };
 
-function url(v: unknown, path: string, errors: Errors): string | null {
+/** Site-internal path such as "/experiences". */
+export const isInternalPath = (s: string) => /^\/[a-z0-9\-/]*$/.test(s) && !s.startsWith("//");
+
+function url(v: unknown, path: string, errors: Errors, { internal = false } = {}): string | null {
   const s = typeof v === "string" ? v.trim() : "";
   if (!s) return null;
-  if (!isHttps(s) || s.length > 500) errors[path] = "Use a full https:// link.";
+  const ok = isHttps(s) || (internal && isInternalPath(s));
+  if (!ok || s.length > 500) errors[path] = internal ? "Use a full https:// link or a site path like /experiences." : "Use a full https:// link.";
   return s;
+}
+
+function experiencesBlock(v: unknown, errors: Errors): ExperiencesContent {
+  const e = obj(v);
+  const p = "experiences";
+  const tb = (k: "screenings" | "meetups" | "merch"): TitleBody => {
+    const o = obj(e[k]);
+    return { title: text(o.title, `${p}.${k}.title`, LIMITS.short, errors), body: text(o.body, `${p}.${k}.body`, LIMITS.medium, errors) };
+  };
+  const c = obj(e.cta);
+  const s = obj(e.spotlight);
+  return {
+    eyebrow: text(e.eyebrow, `${p}.eyebrow`, LIMITS.short, errors),
+    headline: text(e.headline, `${p}.headline`, LIMITS.short, errors),
+    intro: text(e.intro, `${p}.intro`, LIMITS.medium, errors),
+    screenings: tb("screenings"),
+    meetups: tb("meetups"),
+    merch: tb("merch"),
+    cta: { headline: text(c.headline, `${p}.cta.headline`, LIMITS.short, errors), body: text(c.body, `${p}.cta.body`, LIMITS.medium, errors) },
+    spotlight: {
+      eyebrow: text(s.eyebrow, `${p}.spotlight.eyebrow`, LIMITS.short, errors),
+      headline: text(s.headline, `${p}.spotlight.headline`, LIMITS.short, errors),
+      body: text(s.body, `${p}.spotlight.body`, LIMITS.medium, errors),
+      linkLabel: text(s.linkLabel, `${p}.spotlight.linkLabel`, LIMITS.short, errors),
+    },
+  };
 }
 
 function list<T>(v: unknown, path: string, errors: Errors, each: (item: unknown, i: number) => T | null): T[] {
@@ -150,6 +200,7 @@ export function sanitizeEditable(input: unknown): { value: EditableContent; erro
       return { q: text(o.q, `faq.${n}.q`, LIMITS.medium, errors), a: text(o.a, `faq.${n}.a`, LIMITS.long, errors, { required: false }) };
     }),
     cta: { headline: text(obj(i.cta).headline, "cta.headline", LIMITS.short, errors) },
+    experiences: experiencesBlock(i.experiences, errors),
   };
   if (!value.services.length) errors.services = "Add at least one service.";
 
@@ -166,7 +217,7 @@ export function sanitizeEditable(input: unknown): { value: EditableContent; erro
       tags: list(w.tags, `${p}.tags`, errors, (t) => (typeof t === "string" && t.trim() ? t.trim().slice(0, 30) : null)),
       status,
       year: errors[`${p}.year`] ? null : yearRaw,
-      url: url(w.url, `${p}.url`, errors),
+      url: url(w.url, `${p}.url`, errors, { internal: true }),
     };
   }
 
@@ -198,6 +249,19 @@ export function mergeSaved(saved: unknown): EditableContent {
     founders: Object.fromEntries(Object.keys(d.founders).map((id) => [id, { ...d.founders[id as FounderId], ...obj(obj(s.founders)[id]) }])),
     faq: pick("faq"),
     cta: { ...d.cta, ...obj(s.cta) },
+    experiences: (() => {
+      const de = d.experiences;
+      const se = obj(s.experiences);
+      return {
+        ...de,
+        ...se,
+        screenings: { ...de.screenings, ...obj(se.screenings) },
+        meetups: { ...de.meetups, ...obj(se.meetups) },
+        merch: { ...de.merch, ...obj(se.merch) },
+        cta: { ...de.cta, ...obj(se.cta) },
+        spotlight: { ...de.spotlight, ...obj(se.spotlight) },
+      };
+    })(),
   };
   // Whatever was saved passed validation then; re-sanitize anyway and fall back per field on errors.
   const { value, errors } = sanitizeEditable(candidate);

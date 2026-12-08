@@ -1,0 +1,65 @@
+import { LetsTalkButton } from "@/components/ui/Buttons";
+import { site } from "@/content/site";
+import type { ExperiencesContent, TitleBody } from "@/lib/content-schema";
+
+/** /experiences page sections. All text comes from the admin Content editor (defaults in content/site.ts). */
+
+export function ExperiencesIntro({ content }: { content: Pick<ExperiencesContent, "eyebrow" | "headline" | "intro"> }) {
+  return (
+    <section id="home" aria-labelledby="experiences-title" className="relative overflow-hidden px-4 pt-36 pb-12 sm:px-6 sm:pt-48 lg:pt-28">
+      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[50rem] -translate-x-1/2 rounded-full bg-[#6B1E3A]/30 blur-3xl" />
+      <div className="relative mx-auto max-w-[1240px]">
+        <p className="eyebrow">
+          <span className="text-gold">✦</span> {content.eyebrow}
+        </p>
+        <h1
+          id="experiences-title"
+          className="mt-6 max-w-[18ch] font-display text-[clamp(2.6rem,7vw,6.2rem)] font-medium leading-[0.95] tracking-[-0.03em] text-cream"
+        >
+          {content.headline}
+        </h1>
+        <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted">{content.intro}</p>
+      </div>
+    </section>
+  );
+}
+
+export function ExperienceBlock({ id, index, block }: { id: "screenings" | "meetups" | "merch"; index: number; block: TitleBody }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="px-4 pt-6 sm:px-6">
+      <div className="hairline mx-auto grid max-w-[1240px] gap-6 rounded-[2rem] bg-surface p-8 sm:grid-cols-[auto_1fr] sm:gap-12 sm:p-12">
+        <span aria-hidden className="text-foil font-mono text-sm tracking-[0.2em]">
+          {String(index).padStart(2, "0")}
+        </span>
+        <div>
+          <h2 id={`${id}-title`} className="font-display text-[clamp(1.8rem,4vw,3.2rem)] font-medium leading-[1.05] tracking-[-0.02em] text-cream">
+            {block.title}
+          </h2>
+          <p className="mt-4 max-w-2xl leading-relaxed text-muted">{block.body}</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function ExperiencesCta({ cta }: { cta: ExperiencesContent["cta"] }) {
+  return (
+    <section id="experiences-cta" aria-labelledby="experiences-cta-title" className="px-4 pt-24 pb-20 sm:px-6 sm:pt-32">
+      <div className="mx-auto max-w-[1240px]">
+        <h2
+          id="experiences-cta-title"
+          className="max-w-[18ch] font-display text-[clamp(2.2rem,6vw,5rem)] font-medium leading-[0.95] tracking-[-0.03em] text-cream"
+        >
+          {cta.headline}
+        </h2>
+        <p className="mt-6 max-w-xl leading-relaxed text-muted">{cta.body}</p>
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <LetsTalkButton size="lg" />
+          <a href={`mailto:${site.email}`} className="h-14 content-center rounded-full px-4 text-cream underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold-light">
+            {site.email}
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -6,10 +6,14 @@ import { BookingModal } from "@/components/booking/BookingModal";
 import { MaintenanceBanner } from "@/components/layout/MaintenanceBanner";
 import "./globals.css";
 
-const clash = localFont({
-  src: "./fonts/ClashDisplay-Variable.woff2",
-  variable: "--font-clash",
-  weight: "200 700",
+// Display headings. NOTE: Fontfabric TRIAL build: fine for local preview only;
+// buy a web licence and swap these files before going live.
+const nexaSerif = localFont({
+  src: [
+    { path: "./fonts/NexaSerif-Variable.woff2", weight: "100 900", style: "normal" },
+    { path: "./fonts/NexaSerif-VariableItalic.woff2", weight: "100 900", style: "italic" },
+  ],
+  variable: "--font-nexa-serif",
   display: "swap",
 });
 
@@ -30,7 +34,7 @@ const jetbrains = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — Digital product studio, Kolkata`,
+    default: `${site.name} — Founder-led venture studio, Kolkata`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -49,7 +53,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${clash.variable} ${satoshi.variable} ${jetbrains.variable} antialiased`}
+      data-scroll-behavior="smooth"
+      className={`${nexaSerif.variable} ${satoshi.variable} ${jetbrains.variable} antialiased`}
     >
       <body className="min-h-dvh overflow-x-clip">
         <BookingProvider>

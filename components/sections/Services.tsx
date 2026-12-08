@@ -10,7 +10,7 @@ export function Services({ services = defaultServices }: { services?: readonly s
   const loop = [...services, ...services];
 
   return (
-    <section aria-labelledby="services-title" className="mt-24 border-y border-line py-10 sm:mt-32 sm:py-14">
+    <section id="services" aria-labelledby="services-title" className="mt-24 border-y border-line py-10 sm:mt-32 sm:py-14">
       <div className="mx-auto flex max-w-[1240px] items-baseline justify-between gap-4 px-4 sm:px-6">
         <h2 id="services-title" className="eyebrow">
           <span className="text-gold">✦</span> What we do

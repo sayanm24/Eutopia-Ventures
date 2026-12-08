@@ -3,6 +3,7 @@ import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import type { FounderId } from "@/content/site";
 import { adminDb } from "@/lib/firebase/admin";
 import { bookingId, bookingWindow, defaultAvailability, founderIds, isValidRange } from "@/lib/slots";
+import type { JoinInput } from "@/lib/validate";
 import type { Availability, Booking, FounderAvailability, SiteSettings, WeeklyHours } from "@/lib/types";
 
 const AVAILABILITY = "settings/availability";
@@ -217,4 +218,11 @@ export async function isMaintenanceOn() {
 
 export function invalidateMaintenanceCache() {
   cache = null;
+}
+
+// ---------- Join requests ----------
+
+/** Messages from the "Join" form (collection `joinRequests`, server-only). */
+export async function saveJoinRequest(j: JoinInput) {
+  await guard(() => adminDb().collection("joinRequests").add({ ...j, createdAt: Timestamp.now() }));
 }

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LetsTalkButton } from "@/components/ui/Buttons";
+import { GITHUB_PATH, LINKEDIN_PATH, socialIcon } from "@/components/ui/BrandIcons";
 import { QrCode } from "@/components/ui/QrCode";
 import { Reveal } from "@/components/ui/Reveal";
 import { founders as defaultFounders, type Founder } from "@/content/site";
@@ -21,25 +22,23 @@ function safeHost(href: string) {
 }
 
 /** Brand marks (24×24 paths) drawn in the centre of each QR code. */
-const LINKEDIN_PATH =
-  "M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z";
-const GITHUB_PATH =
-  "M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57v-2.23c-3.34.73-4.03-1.42-4.03-1.42-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .3";
 const brandPath = (href: string) => (/linkedin/i.test(safeHost(href)) ? LINKEDIN_PATH : GITHUB_PATH);
 
 export function Founders({ founders = defaultFounders }: { founders?: Founder[] }) {
   return (
-    <section aria-labelledby="founders-title" className="px-4 py-24 sm:px-6 sm:py-32">
+    <section id="founders" aria-labelledby="founders-title" className="px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-[1240px]">
-        <p className="eyebrow">
-          <span className="text-gold">✦</span> The founders
-        </p>
-        <h2
-          id="founders-title"
-          className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
-        >
-          The two people <span className="text-foil">you’ll work with</span>
-        </h2>
+        <div>
+          <p className="eyebrow">
+            <span className="text-gold">✦</span> The founders
+          </p>
+          <h2
+            id="founders-title"
+            className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
+          >
+            The two people <span className="text-foil">you’ll work with</span>
+          </h2>
+        </div>
 
         <div className="mt-14 grid gap-5 md:grid-cols-2">
           {founders.map((f, i) => (
@@ -62,8 +61,25 @@ export function Founders({ founders = defaultFounders }: { founders?: Founder[] 
                   )}
                   <div className="flex min-w-0 flex-col items-end gap-3">
                     <span className="eyebrow">{f.role}</span>
+                    {f.socials.some((s) => socialIcon(s.href)) && (
+                      <ul className="flex gap-1 md:hidden" aria-label={`${f.firstName}'s profiles`}>
+                        {f.socials.filter((s) => socialIcon(s.href)).map((s) => (
+                          <li key={s.href}>
+                            <a
+                              href={s.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${f.firstName} on ${s.label} (opens in a new tab)`}
+                              className="grid size-11 place-items-center rounded-full border border-line text-gold-light transition-colors hover:border-gold/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                            >
+                              {socialIcon(s.href, "size-5")}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     {f.socials.some(isQr) && (
-                      <ul className="flex gap-2">
+                      <ul className="hidden gap-2 md:flex">
                         {f.socials.filter(isQr).map((s) => (
                           <li key={s.href}>
                             <a
@@ -91,7 +107,7 @@ export function Founders({ founders = defaultFounders }: { founders?: Founder[] 
                   {f.socials.some((s) => !isQr(s)) ? (
                     <ul className="flex flex-wrap gap-x-5 gap-y-2">
                       {f.socials.filter((s) => !isQr(s)).map((s) => (
-                        <li key={s.href}>
+                        <li key={s.href} className={socialIcon(s.href) ? "hidden md:list-item" : undefined}>
                           <a
                             href={s.href}
                             target="_blank"
