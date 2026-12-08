@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { Field } from "@/components/booking/BookingFlow";
 import { FoilButton } from "@/components/ui/Buttons";
-import { join, site } from "@/content/site";
+import { join as defaultJoin, site } from "@/content/site";
+import type { JoinContent } from "@/lib/content-schema";
 
 const EMPTY = { name: "", email: "", role: "", link: "", message: "", website: "" };
 type Form = typeof EMPTY;
 
 /** "Join": anyone can write to the founders to join the team. Falls back to a ready-written email. */
-export function Join() {
+export function Join({ join = defaultJoin }: { join?: JoinContent }) {
   const [form, setForm] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof Form, string>>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");

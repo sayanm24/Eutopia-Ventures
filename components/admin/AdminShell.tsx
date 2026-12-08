@@ -56,7 +56,9 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signOut = async () => {
-    await fetch("/api/admin/session", { method: "DELETE" });
+    // Only leave once the cookie is really cleared; otherwise the user would look signed out but stay signed in.
+    const res = await fetch("/api/admin/session", { method: "DELETE" }).catch(() => null);
+    if (!res?.ok) return window.alert("Couldn’t sign out. Check your connection and try again.");
     router.replace("/admin/login");
   };
 

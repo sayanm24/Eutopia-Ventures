@@ -3,13 +3,14 @@
 import { useReducedMotion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CloseButton, Modal } from "@/components/ui/Modal";
-import { trailer } from "@/content/site";
+import { Headline } from "@/components/sections/Headline";
+import { sectionHeadings, trailer, type SectionHeading } from "@/content/site";
 
 /**
  * Trailer: a muted preview loop that only loads when the section is near the
  * viewport and only plays while visible. Click opens the full player with sound.
  */
-export function Trailer() {
+export function Trailer({ heading = sectionHeadings.trailer }: { heading?: SectionHeading }) {
   const box = useRef<HTMLButtonElement>(null);
   const preview = useRef<HTMLVideoElement>(null);
   const [near, setNear] = useState(false);
@@ -41,18 +42,16 @@ export function Trailer() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow">
-              <span className="text-gold">✦</span> Product trailer
+              <span className="text-gold">✦</span> {heading.eyebrow}
             </p>
             <h2
               id="trailer-title"
               className="mt-5 font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
             >
-              SkyHaze <span className="text-foil">in 99 seconds</span>
+              <Headline h={heading} />
             </h2>
           </div>
-          <p className="max-w-sm leading-relaxed text-muted">
-            The launch trailer for SkyHaze, our weather app with a soundtrack. Turn the sound on.
-          </p>
+          {heading.body && <p className="max-w-sm leading-relaxed text-muted">{heading.body}</p>}
         </div>
 
         <button

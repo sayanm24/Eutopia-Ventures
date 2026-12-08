@@ -6,7 +6,7 @@ import { pageShown } from "@/lib/visibility-schema";
 
 export const metadata: Metadata = {
   title: "EUTOPIA Experiences",
-  description: "EUTOPIA Experiences: experiential entertainment & fandom commerce. Cinema screenings, anime meetups and pre-order merch drops, in development.",
+  description: "EUTOPIA Experiences: experiential entertainment & fandom commerce. In-theatre merch showcases, anime meetups and pre-order merch drops, in development.",
   alternates: { canonical: "/experiences" },
 };
 

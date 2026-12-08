@@ -112,7 +112,7 @@ export const nav: readonly NavItem[] = [
     icon: "experiences",
     page: "experiences",
     children: [
-      { label: "Screenings", href: "/experiences#screenings", section: "experiences.screenings" },
+      { label: "Cinema Fan Expo", href: "/experiences#screenings", section: "experiences.screenings" },
       { label: "Merch", href: "/experiences#merch", section: "experiences.merch" },
       { label: "Meetups", href: "/experiences#meetups", section: "experiences.meetups" },
     ],
@@ -228,26 +228,67 @@ export const experiences = {
   eyebrow: "EUTOPIA Experiences",
   headline: "Experiential entertainment & fandom commerce",
   intro:
-    "Cinema screenings, anime meetups and pre-order merch drops for fans. EUTOPIA Experiences is in development; this is what we are building.",
-  screenings: { title: "Cinema screenings", body: "Fan screenings on the big screen, watched together with people who love the same stories." },
+    "In-theatre merch showcases, anime meetups and pre-order merch drops for fans. EUTOPIA Experiences is in development; this is what we are building.",
+  screenings: { title: "In theatre merch showcase", body: "Our merch on show in theatres, so fans can see it up close in the places where they already gather to watch." },
   meetups: { title: "Anime meetups", body: "In-person meetups where anime fans come together around the shows they love." },
   merch: { title: "Pre-order merch drops", body: "Limited merch drops you pre-order, so each run is made for the fans who want it." },
   cta: { headline: "Want to be part of it?", body: "Tell us what you would like to see, or talk to us about working together." },
   spotlight: {
     eyebrow: "EUTOPIA Experiences",
     headline: "Experiential entertainment & fandom commerce",
-    body: "Cinema screenings, anime meetups and pre-order merch drops for fans. In development.",
+    body: "In-theatre merch showcases, anime meetups and pre-order merch drops for fans. In development.",
     linkLabel: "Explore Experiences",
   },
 };
 
-/** Home card linking to /studio (not admin-editable). */
+/** Home card linking to /studio. Admin-editable. */
 export const studioCard = {
   eyebrow: "EUTOPIA Studio",
   headline: "Design and code for your product",
   body: "Web apps, websites, AI products and brands, designed and built by the two founders, with a week-by-week plan.",
   linkLabel: "Explore the Studio",
 } as const;
+
+/**
+ * Section headings (eyebrow, headline + highlighted tail, optional side text). Admin-editable.
+ * `accent` is the gold-foil part shown after `headline`.
+ */
+export interface SectionHeading {
+  eyebrow: string;
+  headline: string;
+  accent: string;
+  body: string;
+}
+export const sectionHeadings = {
+  works: {
+    eyebrow: "Selected works",
+    headline: "Products we build",
+    accent: "and ship",
+    body: "Our own products, from live to still on the drawing board. Each one is designed and coded by the two of us.",
+  },
+  trailer: {
+    eyebrow: "Product trailer",
+    headline: "SkyHaze",
+    accent: "in 99 seconds",
+    body: "The launch trailer for SkyHaze, our weather app with a soundtrack. Turn the sound on.",
+  },
+  services: { eyebrow: "What we do", headline: "", accent: "", body: "From first sketch to shipped product" },
+  process: {
+    eyebrow: "How we work",
+    headline: "A plan you can",
+    accent: "see, week by week",
+    body: "A typical plan for each kind of project. After our first call you get one made for your project.",
+  },
+  whyUs: {
+    eyebrow: "About",
+    headline: "A small studio,",
+    accent: "on purpose",
+    body: "EUTOPIA VENTURES is two founders in Kolkata. We keep it small so the people you talk to are the people doing the work.",
+  },
+  founders: { eyebrow: "The founders", headline: "The two people", accent: "you’ll work with", body: "" },
+  faq: { eyebrow: "FAQ", headline: "Good", accent: "questions", body: "" },
+} satisfies Record<string, SectionHeading>;
+export type HeadingKey = keyof typeof sectionHeadings;
 
 export const trailer = {
   title: "SkyHaze — product trailer",
@@ -344,7 +385,6 @@ export const founders: Founder[] = [
     photo: null, // TODO: /public/founders/debanjan.jpg
     socials: [
       { label: "GitHub", href: "https://github.com/debanjannnn05" },
-      { label: "Instagram", href: "https://www.instagram.com/proudly_nthdimensional/" },
     ],
   },
   {

@@ -143,10 +143,10 @@ export async function createBooking(b: NewBooking): Promise<Booking> {
 
 export async function listBookings({ from, limit = 200 }: { from?: Date; limit?: number } = {}) {
   return guard(async () => {
-    let q = adminDb().collection("bookings").orderBy("start", "asc");
+    let q = adminDb().collection("bookings").orderBy("start", "desc");
     if (from) q = q.where("start", ">=", Timestamp.fromDate(from));
     const snap = await q.limit(limit).get();
-    return snap.docs.map((d) => toBooking(d.id, d.data() as BookingDoc));
+    return snap.docs.map((d) => toBooking(d.id, d.data() as BookingDoc)).reverse(); // newest N, oldest first
   });
 }
 

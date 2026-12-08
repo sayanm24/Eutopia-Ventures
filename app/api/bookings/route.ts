@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     const booking = await createBooking({ ...input, end, meetLink: av.founders[input.founder].meetLink });
 
     const { meetLink } = await onBookingCreated(booking);
-    const emailed = await sendBookingEmails({ ...booking, meetLink });
+    const emailed = (await sendBookingEmails({ ...booking, meetLink })).sent;
 
     return Response.json(
       { ok: true, booking: { id: booking.id, founder: booking.founder, start: booking.start, end: booking.end, meetLink }, emailed },

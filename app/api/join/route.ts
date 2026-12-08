@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
           () => false, // already logged by the store
         )
       : false,
-    sendJoinEmail(parsed.data),
+    sendJoinEmail(parsed.data).then((r) => r.sent),
   ]);
   if (!stored && !emailed) return Response.json({ error: "The form isn’t available right now." }, { status: 503 });
   return Response.json({ ok: true }, { status: 201 });

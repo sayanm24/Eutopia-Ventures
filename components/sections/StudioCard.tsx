@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { studioCard } from "@/content/site";
+import { studioCard as defaultCard } from "@/content/site";
+import type { StudioCardContent } from "@/lib/content-schema";
 
-/** Home card that leads to /studio. Text lives in content/site.ts (`studioCard`). */
-export function StudioCard() {
+/** Home card that leads to /studio. Text is admin-editable (defaults: `studioCard` in content/site.ts). */
+export function StudioCard({ studioCard = defaultCard }: { studioCard?: StudioCardContent }) {
   return (
     <section id="studio-card" aria-labelledby="studio-card-title" className="px-4 pt-6 sm:px-6 sm:pt-8">
       <Link

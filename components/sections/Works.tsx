@@ -3,14 +3,15 @@
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
 import { HiddenTag } from "@/components/ui/HiddenTag";
-import { statusLabel, works as defaultWorks, type Work } from "@/content/site";
+import { Headline } from "@/components/sections/Headline";
+import { sectionHeadings, statusLabel, works as defaultWorks, type SectionHeading, type Work } from "@/content/site";
 import type { ShownWork } from "@/lib/visibility-schema";
 
 const isTodo = (s: string | null | undefined) => !s || s.trim().startsWith("TODO");
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Selected works: sticky cards that stack as you scroll. */
-export function Works({ works = defaultWorks }: { works?: ShownWork[] }) {
+export function Works({ works = defaultWorks, heading = sectionHeadings.works }: { works?: ShownWork[]; heading?: SectionHeading }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
 
@@ -20,18 +21,16 @@ export function Works({ works = defaultWorks }: { works?: ShownWork[] }) {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow">
-              <span className="text-gold">✦</span> Selected works
+              <span className="text-gold">✦</span> {heading.eyebrow}
             </p>
             <h2
               id="works-title"
               className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
             >
-              Products we build <span className="text-foil">and ship</span>
+              <Headline h={heading} />
             </h2>
           </div>
-          <p className="max-w-sm leading-relaxed text-muted">
-            Our own products, from live to still on the drawing board. Each one is designed and coded by the two of us.
-          </p>
+          {heading.body && <p className="max-w-sm leading-relaxed text-muted">{heading.body}</p>}
         </div>
 
         <div ref={ref} className="mt-10 sm:mt-20">

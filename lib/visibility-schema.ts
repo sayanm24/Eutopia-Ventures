@@ -123,7 +123,7 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
   "studio.services": "Services",
   "studio.process": "Process",
   "studio.cta": "Call to action",
-  "experiences.screenings": "Screenings",
+  "experiences.screenings": "Cinema Fan Expo",
   "experiences.meetups": "Meetups",
   "experiences.merch": "Merch",
   "experiences.cta": "Call to action",

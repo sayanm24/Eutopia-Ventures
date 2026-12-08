@@ -14,6 +14,7 @@ import { Gate, statusFor } from "@/components/views/gate";
 import { BusinessCard } from "@/components/ui/BusinessCard";
 import { QrCode } from "@/components/ui/QrCode";
 import { nav as siteNav, site } from "@/content/site";
+import { applyNavLabels } from "@/lib/content-schema";
 import { getSiteContent } from "@/lib/content";
 import { getVisibility } from "@/lib/visibility";
 import { filterNav, filterWorks, itemShown, sectionShown } from "@/lib/visibility-schema";
@@ -22,7 +23,7 @@ import { filterNav, filterWorks, itemShown, sectionShown } from "@/lib/visibilit
 export async function HomeView({ preview }: { preview: boolean }) {
   const [c, v] = await Promise.all([getSiteContent(), getVisibility()]);
   const works = filterWorks(c.works, v, preview);
-  const nav = filterNav(siteNav, v, preview);
+  const nav = filterNav(applyNavLabels(siteNav, c.nav), v, preview);
   const status = statusFor(itemShown(v, "statusBadge", preview), c.status);
   const s = (key: Parameters<typeof sectionShown>[1]) => sectionShown(v, key, preview);
 
@@ -42,27 +43,27 @@ export async function HomeView({ preview }: { preview: boolean }) {
           <ExperiencesSpotlight spotlight={c.experiences.spotlight} />
         </Gate>
         <Gate shown={s("home.studioCard")}>
-          <StudioCard />
+          <StudioCard studioCard={c.studioCard} />
         </Gate>
         {works.length > 0 && (
           <Gate shown={s("home.works")}>
-            <Works works={works} />
+            <Works works={works} heading={c.sections.works} />
           </Gate>
         )}
         <Gate shown={s("home.trailer")}>
-          <Trailer />
+          <Trailer heading={c.sections.trailer} />
         </Gate>
         <Gate shown={s("home.join")}>
-          <Join />
+          <Join join={c.join} />
         </Gate>
         <Gate shown={s("home.whyUs")}>
-          <WhyUs />
+          <WhyUs heading={c.sections.whyUs} items={c.whyUs} />
         </Gate>
         <Gate shown={s("home.founders")}>
-          <Founders founders={c.founders} />
+          <Founders founders={c.founders} heading={c.sections.founders} />
         </Gate>
         <Gate shown={s("home.faq")}>
-          <Faq faq={c.faq} />
+          <Faq faq={c.faq} heading={c.sections.faq} />
         </Gate>
         <Gate shown={s("home.askAi")}>
           <AskAi />

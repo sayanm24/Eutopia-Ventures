@@ -3,7 +3,8 @@ import { Contact, Footer } from "@/components/sections/Contact";
 import { Process } from "@/components/sections/Process";
 import { Services } from "@/components/sections/Services";
 import { Gate, HiddenPageNotice, statusFor } from "@/components/views/gate";
-import { nav as siteNav, studioCard } from "@/content/site";
+import { nav as siteNav } from "@/content/site";
+import { applyNavLabels } from "@/lib/content-schema";
 import { getSiteContent } from "@/lib/content";
 import { getVisibility } from "@/lib/visibility";
 import { filterNav, itemShown, pageShown, sectionShown } from "@/lib/visibility-schema";
@@ -11,8 +12,9 @@ import { filterNav, itemShown, pageShown, sectionShown } from "@/lib/visibility-
 /** /studio: the product studio (services, process, call to action). */
 export async function StudioView({ preview }: { preview: boolean }) {
   const [c, v] = await Promise.all([getSiteContent(), getVisibility()]);
-  const nav = filterNav(siteNav, v, preview);
+  const nav = filterNav(applyNavLabels(siteNav, c.nav), v, preview);
   const status = statusFor(itemShown(v, "statusBadge", preview), c.status);
+  const studioCard = c.studioCard;
   const s = (key: Parameters<typeof sectionShown>[1]) => sectionShown(v, key, preview);
 
   return (
@@ -36,10 +38,10 @@ export async function StudioView({ preview }: { preview: boolean }) {
           </div>
         </section>
         <Gate shown={s("studio.services")}>
-          <Services services={c.services} />
+          <Services services={c.services} heading={c.sections.services} />
         </Gate>
         <Gate shown={s("studio.process")}>
-          <Process />
+          <Process heading={c.sections.process} processTracks={c.process} />
         </Gate>
         <Gate shown={s("studio.cta")}>
           <Contact cta={c.cta} status={status} />

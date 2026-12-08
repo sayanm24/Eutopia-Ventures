@@ -14,8 +14,8 @@ export async function POST(req: NextRequest, ctx: RouteContext<"/api/admin/booki
     const booking = await cancelBooking(decodeURIComponent(id));
     if (!booking) return Response.json({ error: "Booking not found." }, { status: 404 });
     await onBookingCancelled(booking);
-    const emailed = notify ? await sendCancellationEmails(booking) : false;
-    return Response.json({ booking, emailed });
+    const mail = notify ? await sendCancellationEmails(booking) : { sent: false, error: undefined };
+    return Response.json({ booking, emailed: mail.sent, ...(mail.error ? { emailError: mail.error } : {}) });
   } catch (e) {
     if (e instanceof StoreUnavailableError) return Response.json({ error: e.message }, { status: 503 });
     throw e;

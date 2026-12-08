@@ -1,11 +1,11 @@
-import { services as defaultServices } from "@/content/site";
+import { sectionHeadings, services as defaultServices, type SectionHeading } from "@/content/site";
 
 /**
  * Services strip: a slow marquee of what we do.
  * The marquee is decorative (aria-hidden); the real list is a <ul> that is
  * screen-reader only, and becomes the visible version under reduced motion.
  */
-export function Services({ services = defaultServices }: { services?: readonly string[] }) {
+export function Services({ services = defaultServices, heading = sectionHeadings.services }: { services?: readonly string[]; heading?: SectionHeading }) {
   // Two copies side by side; the track moves by -50% so the loop is seamless.
   const loop = [...services, ...services];
 
@@ -13,9 +13,9 @@ export function Services({ services = defaultServices }: { services?: readonly s
     <section id="services" aria-labelledby="services-title" className="mt-24 border-y border-line py-10 sm:mt-32 sm:py-14">
       <div className="mx-auto flex max-w-[1240px] items-baseline justify-between gap-4 px-4 sm:px-6">
         <h2 id="services-title" className="eyebrow">
-          <span className="text-gold">✦</span> What we do
+          <span className="text-gold">✦</span> {heading.eyebrow}
         </h2>
-        <p className="eyebrow hidden sm:block">From first sketch to shipped product</p>
+        {heading.body && <p className="eyebrow hidden sm:block">{heading.body}</p>}
       </div>
 
       <ul className="sr-only motion-reduce:not-sr-only motion-reduce:mx-auto motion-reduce:mt-8 motion-reduce:grid motion-reduce:max-w-[1240px] motion-reduce:gap-x-10 motion-reduce:gap-y-3 motion-reduce:px-4 sm:motion-reduce:grid-cols-2 sm:motion-reduce:px-6">

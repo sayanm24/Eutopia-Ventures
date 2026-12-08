@@ -15,6 +15,7 @@ export default function BookingsPage() {
   const [view, setView] = useState<View>("upcoming");
   const [who, setWho] = useState<FounderId | "all">("all");
   const [now, setNow] = useState(0);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const r = await adminFetch<{ bookings: Booking[] }>("/api/admin/bookings");
@@ -30,6 +31,12 @@ export default function BookingsPage() {
     return () => clearTimeout(t);
   }, [load]);
 
+  // Keep the upcoming/past split right while the page stays open.
+  useEffect(() => {
+    const tick = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(tick);
+  }, []);
+
   const shown = useMemo(() => {
     const list = (bookings ?? []).filter((b) => who === "all" || b.founder === who);
     if (view === "cancelled") return list.filter((b) => b.status === "cancelled").reverse();
@@ -37,13 +44,33 @@ export default function BookingsPage() {
     return view === "upcoming" ? confirmed.filter((b) => Date.parse(b.end) >= now) : confirmed.filter((b) => Date.parse(b.end) < now).reverse();
   }, [bookings, view, who, now]);
 
+  const emailFailed = (what: string, d: { emailError?: string }, b: Booking) =>
+    `${what}, but the email was not sent${d.emailError ? ` (${d.emailError})` : ""}. Let ${b.name} know yourself (${b.email}).`;
+
   const cancel = async (b: Booking) => {
-    const notify = window.confirm(`Cancel the call with ${b.name} on ${istTime(b.start)} IST?\n\nOK = cancel and email them · Cancel = keep the booking`);
-    if (!notify) return;
-    const r = await adminFetch<{ emailed: boolean }>(`/api/admin/bookings/${encodeURIComponent(b.id)}/cancel`, { method: "POST", body: JSON.stringify({ notify: true }) });
+    const go = window.confirm(
+      `Cancel / reject the call with ${b.name} on ${istTime(b.start)} IST?\n\nThis frees the slot and emails ${b.name} that the call is cancelled.\n\nOK = cancel and email them · Cancel = keep the booking`,
+    );
+    if (!go) return;
+    setBusyId(b.id);
+    setFlash(null);
+    const r = await adminFetch<{ emailed: boolean; emailError?: string }>(`/api/admin/bookings/${encodeURIComponent(b.id)}/cancel`, { method: "POST", body: JSON.stringify({ notify: true }) });
+    setBusyId(null);
     if (!r.ok) return setError(r.error);
-    setFlash(r.data.emailed ? `Cancelled. ${b.name} has been emailed.` : `Cancelled. Email isn't set up, so let ${b.name} know yourself (${b.email}).`);
+    setError(null);
+    setFlash(r.data.emailed ? `Cancelled. ${b.name} has been emailed.` : emailFailed("Cancelled", r.data, b));
     load();
+  };
+
+  const resend = async (b: Booking) => {
+    if (!window.confirm(`Resend the confirmation email to ${b.name} (${b.email})?`)) return;
+    setBusyId(b.id);
+    setFlash(null);
+    const r = await adminFetch<{ emailed: boolean; emailError?: string }>(`/api/admin/bookings/${encodeURIComponent(b.id)}/resend`, { method: "POST", body: JSON.stringify({}) });
+    setBusyId(null);
+    if (!r.ok) return setError(r.error);
+    setError(null);
+    setFlash(r.data.emailed ? `Confirmation sent to ${b.name}.` : emailFailed("Not sent", r.data, b));
   };
 
   const count = (v: View) =>
@@ -118,16 +145,21 @@ export default function BookingsPage() {
                 <p className="mt-3 text-sm leading-relaxed whitespace-pre-wrap text-cream/85">{b.message}</p>
                 {b.status === "cancelled" && b.cancelledAt && <p className="mt-2 text-xs text-muted">Cancelled {istTime(b.cancelledAt)} IST</p>}
               </div>
-              <div className="flex items-start gap-2 sm:flex-col sm:items-end">
+              <div className="flex flex-wrap items-start gap-2 sm:flex-col sm:items-end">
                 {b.meetLink && b.status === "confirmed" && (
                   <a href={b.meetLink} target="_blank" rel="noopener noreferrer" className="rounded-full border border-line px-4 py-2 text-sm text-cream hover:border-gold/60">
                     Meet ↗
                   </a>
                 )}
                 {b.status === "confirmed" && Date.parse(b.end) >= now && (
-                  <button type="button" onClick={() => cancel(b)} className="rounded-full border border-red-400/40 px-4 py-2 text-sm text-red-200 hover:bg-red-400/10">
-                    Cancel
-                  </button>
+                  <>
+                    <button type="button" disabled={busyId === b.id} onClick={() => resend(b)} className="rounded-full border border-line px-4 py-2 text-sm text-cream hover:border-gold/60 disabled:opacity-50">
+                      Resend confirmation
+                    </button>
+                    <button type="button" disabled={busyId === b.id} onClick={() => cancel(b)} className="rounded-full border border-red-400/40 px-4 py-2 text-sm text-red-200 hover:bg-red-400/10 disabled:opacity-50">
+                      Cancel / reject
+                    </button>
+                  </>
                 )}
               </div>
             </article>

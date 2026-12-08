@@ -3,6 +3,7 @@ import { Footer } from "@/components/sections/Contact";
 import { ExperienceBlock, ExperiencesCta, ExperiencesIntro } from "@/components/sections/Experiences";
 import { Gate, HiddenPageNotice, statusFor } from "@/components/views/gate";
 import { nav as siteNav } from "@/content/site";
+import { applyNavLabels } from "@/lib/content-schema";
 import { getSiteContent } from "@/lib/content";
 import { getVisibility } from "@/lib/visibility";
 import { filterNav, itemShown, pageShown, sectionShown } from "@/lib/visibility-schema";
@@ -13,7 +14,7 @@ const BLOCKS = ["screenings", "merch", "meetups"] as const;
 export async function ExperiencesView({ preview }: { preview: boolean }) {
   const [c, v] = await Promise.all([getSiteContent(), getVisibility()]);
   const e = c.experiences;
-  const nav = filterNav(siteNav, v, preview);
+  const nav = filterNav(applyNavLabels(siteNav, c.nav), v, preview);
   const status = statusFor(itemShown(v, "statusBadge", preview), c.status);
 
   return (

@@ -60,7 +60,8 @@ export default function AvailabilityPage() {
     } else setError(r.error);
   };
 
-  const invalid = fa ? Object.values(fa.weekly).some((rs) => rs.some((r) => !isValidRange(r))) : false;
+  // Both founders are saved together, so check every founder, not just the visible tab.
+  const invalid = av ? Object.values(av.founders).some((f) => Object.values(f.weekly).some((rs) => rs.some((r) => !isValidRange(r)))) : false;
 
   return (
     <>
@@ -73,7 +74,7 @@ export default function AvailabilityPage() {
       <div className="grid gap-4">
         {error && <Notice tone="error">{error}</Notice>}
         {saved && <Notice tone="ok">{saved}</Notice>}
-        {invalid && <Notice tone="error">Some ranges end before they start. Fix them to save.</Notice>}
+        {invalid && <Notice tone="error">Some ranges end before they start (check both founders). Fix them to save.</Notice>}
         {!av && !error && <p className="text-muted">Loading…</p>}
       </div>
 
@@ -219,7 +220,12 @@ export default function AvailabilityPage() {
                       min={min}
                       max={max}
                       value={av[k]}
-                      onChange={(e) => update((d) => void (d[k] = Math.min(max, Math.max(min, +e.target.value || min))))}
+                      onChange={(e) => {
+                        // Don't clamp while typing (clearing the box would snap it to the minimum); clamp on blur.
+                        const n = e.target.valueAsNumber;
+                        if (Number.isFinite(n)) update((d) => void (d[k] = Math.round(n)));
+                      }}
+                      onBlur={() => update((d) => void (d[k] = Math.min(max, Math.max(min, d[k]))))}
                       className={`${input} w-24 text-right`}
                     />
                   </label>

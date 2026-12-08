@@ -2,10 +2,11 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useId, useState } from "react";
-import { faq as defaultFaq, site, type FaqItem } from "@/content/site";
+import { Headline } from "@/components/sections/Headline";
+import { faq as defaultFaq, sectionHeadings, site, type FaqItem, type SectionHeading } from "@/content/site";
 
 
-export function Faq({ faq = defaultFaq }: { faq?: FaqItem[] }) {
+export function Faq({ faq = defaultFaq, heading = sectionHeadings.faq }: { faq?: FaqItem[]; heading?: SectionHeading }) {
   // Unanswered (TODO) questions only show in development, so they never reach visitors.
   const items = faq.filter((f) => !f.todo || process.env.NODE_ENV !== "production");
   const [open, setOpen] = useState<number | null>(0);
@@ -16,13 +17,13 @@ export function Faq({ faq = defaultFaq }: { faq?: FaqItem[] }) {
       <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="lg:sticky lg:top-20 lg:self-start">
           <p className="eyebrow">
-            <span className="text-gold">✦</span> FAQ
+            <span className="text-gold">✦</span> {heading.eyebrow}
           </p>
           <h2
             id="faq-title"
             className="mt-5 font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
           >
-            Good <span className="text-foil">questions</span>
+            <Headline h={heading} />
           </h2>
           <p className="mt-6 max-w-sm leading-relaxed text-muted">
             Something else on your mind? Write to{" "}

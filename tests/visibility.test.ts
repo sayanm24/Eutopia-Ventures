@@ -84,6 +84,6 @@ test("filterNav filters sub-menu items, and a hidden page takes its sub-menu wit
   v.pages.studio = false;
   const out = filterNav(siteNav, v, false);
   assert.deepEqual(out.map((n) => n.label), ["Home", "Works", "Experiences", "About", "Founders", "FAQ", "Contact"]);
-  assert.deepEqual(out[2].children?.map((n) => n.label), ["Screenings", "Meetups"]);
+  assert.deepEqual(out[2].children?.map((n) => n.label), ["Cinema Fan Expo", "Meetups"]);
   assert.equal(filterNav(siteNav, v, true)[2].children?.[1].hidden, true);
 });

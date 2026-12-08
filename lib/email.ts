@@ -1,4 +1,5 @@
 import "server-only";
+import nodemailer, { type Transporter } from "nodemailer";
 import { Resend } from "resend";
 import { booking as bookingCopy, founders, site } from "@/content/site";
 import { buildIcs } from "@/lib/ics";
@@ -7,10 +8,70 @@ import type { Booking } from "@/lib/types";
 import type { JoinInput } from "@/lib/validate";
 
 const apiKey = process.env.RESEND_API_KEY;
-const from = process.env.EMAIL_FROM || `${site.name} <onboarding@resend.dev>`;
+const smtpUser = process.env.SMTP_USER;
+const smtpPass = process.env.SMTP_PASS;
+const useSmtp = Boolean(smtpUser && smtpPass);
+const from = process.env.EMAIL_FROM || (useSmtp ? `${site.name} <${smtpUser}>` : `${site.name} <onboarding@resend.dev>`);
 const notify = process.env.BOOKING_NOTIFY_EMAIL || site.email;
 
-export const emailConfigured = Boolean(apiKey);
+export const emailConfigured = useSmtp || Boolean(apiKey);
+
+if (!useSmtp && apiKey && !process.env.EMAIL_FROM) {
+  console.warn("[email] Using Resend's test sender (onboarding@resend.dev): only the Resend account owner's inbox will receive mail. Set SMTP_USER/SMTP_PASS (Gmail app password) or verify a domain and set EMAIL_FROM.");
+}
+
+type Attachment = { filename: string; content: Buffer };
+type SendResult = { ok: true } | { ok: false; error: string };
+type Mail = { to: string; replyTo?: string; subject: string; html: string; attachments?: Attachment[] };
+type Sent = { sent: boolean; error?: string };
+
+let transport: Transporter | undefined;
+function smtp() {
+  const port = Number(process.env.SMTP_PORT) || 465;
+  return (transport ??= nodemailer.createTransport({
+    host: process.env.SMTP_HOST || "smtp.gmail.com",
+    port,
+    secure: port === 465,
+    auth: { user: smtpUser, pass: smtpPass },
+  }));
+}
+
+/** Single send path: Gmail SMTP when configured, else Resend. Never throws. */
+async function send(m: Mail): Promise<SendResult> {
+  if (!emailConfigured) return { ok: false, error: "Email isn't configured (set SMTP_USER and SMTP_PASS, or RESEND_API_KEY)." };
+  try {
+    if (useSmtp) {
+      await smtp().sendMail({
+        from,
+        to: m.to,
+        replyTo: m.replyTo,
+        subject: m.subject,
+        html: m.html,
+        attachments: m.attachments?.map((a) => ({ filename: a.filename, content: a.content, contentType: "text/calendar" })),
+      });
+      return { ok: true };
+    }
+    const res = await new Resend(apiKey).emails.send({
+      from,
+      to: m.to,
+      replyTo: m.replyTo,
+      subject: m.subject,
+      html: m.html,
+      attachments: m.attachments?.map((a) => ({ filename: a.filename, content: a.content.toString("base64") })),
+    });
+    if (res.error) {
+      console.error("[email]", res.error);
+      return { ok: false, error: res.error.message };
+    }
+    return { ok: true };
+  } catch (e) {
+    console.error("[email]", e);
+    return { ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+const result = (r: SendResult): Sent => (r.ok ? { sent: true } : { sent: false, error: r.error });
+const NOT_CONFIGURED: Sent = { sent: false, error: "Email isn't configured on the server." };
 
 const when = (iso: string, timeZone: string) =>
   new Intl.DateTimeFormat("en-GB", { timeZone, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZoneName: "short" }).format(new Date(iso));
@@ -53,32 +114,40 @@ function ics(b: Booking, cancel = false) {
     method: cancel ? "CANCEL" : "REQUEST",
     status: cancel ? "CANCELLED" : "CONFIRMED",
   });
-  return { filename: cancel ? "cancelled.ics" : "invite.ics", content: Buffer.from(content).toString("base64") };
+  return { filename: cancel ? "cancelled.ics" : "invite.ics", content: Buffer.from(content) };
 }
 
-/** Sends both confirmation emails. Never throws: returns whether the visitor's email went out. */
-export async function sendBookingEmails(b: Booking): Promise<boolean> {
-  if (!apiKey) {
-    console.warn(`[email] RESEND_API_KEY not set; skipped booking emails for ${b.id}`);
-    return false;
-  }
-  const resend = new Resend(apiKey);
+const confirmationMail = (b: Booking): Mail => {
   const founder = founders.find((f) => f.id === b.founder)!;
-  const [visitor, team] = await Promise.allSettled([
-    resend.emails.send({
-      from,
-      to: b.email,
-      replyTo: site.email,
-      subject: `You're booked: call with ${founder.firstName} from ${site.shortName}`,
-      html: layout(
-        `See you soon, ${esc(b.name.split(" ")[0])}`,
-        `<p style="margin:0 0 8px;line-height:1.6;color:#c9c1b2">${esc(bookingCopy.intro)}</p>${details(b, b.timeZone)}
+  return {
+    to: b.email,
+    replyTo: site.email,
+    subject: `You're booked: call with ${founder.firstName} from ${site.shortName}`,
+    html: layout(
+      `See you soon, ${esc(b.name.split(" ")[0])}`,
+      `<p style="margin:0 0 8px;line-height:1.6;color:#c9c1b2">${esc(bookingCopy.intro)}</p>${details(b, b.timeZone)}
 <p style="margin:24px 0 0;font-size:14px;line-height:1.6;color:#9c9488">Need to change it? Reply to this email.</p>`,
-      ),
-      attachments: [ics(b)],
-    }),
-    resend.emails.send({
-      from,
+    ),
+    attachments: [ics(b)],
+  };
+};
+
+/** Re-sends the confirmation to the client only. Never throws. */
+export async function sendConfirmationEmail(b: Booking): Promise<Sent> {
+  if (!emailConfigured) return NOT_CONFIGURED;
+  return result(await send(confirmationMail(b)));
+}
+
+/** Sends the client and team confirmations separately. Never throws: reports the client's mail. */
+export async function sendBookingEmails(b: Booking): Promise<Sent> {
+  if (!emailConfigured) {
+    console.warn(`[email] email not configured; skipped booking emails for ${b.id}`);
+    return NOT_CONFIGURED;
+  }
+  const founder = founders.find((f) => f.id === b.founder)!;
+  const [visitor] = await Promise.all([
+    send(confirmationMail(b)),
+    send({
       to: notify,
       replyTo: b.email,
       subject: `New booking: ${b.name} with ${founder.firstName}, ${when(b.start, IST)}`,
@@ -96,46 +165,36 @@ ${row("Their time zone", esc(b.timeZone))}
       attachments: [ics(b)],
     }),
   ]);
-  for (const r of [visitor, team]) {
-    if (r.status === "rejected") console.error("[email]", r.reason);
-    else if (r.value.error) console.error("[email]", r.value.error);
-  }
-  return visitor.status === "fulfilled" && !visitor.value.error;
+  return result(visitor);
 }
 
-export async function sendCancellationEmails(b: Booking) {
-  if (!apiKey) {
-    console.warn(`[email] RESEND_API_KEY not set; skipped cancellation emails for ${b.id}`);
-    return false;
+export async function sendCancellationEmails(b: Booking): Promise<Sent> {
+  if (!emailConfigured) {
+    console.warn(`[email] email not configured; skipped cancellation emails for ${b.id}`);
+    return NOT_CONFIGURED;
   }
-  const resend = new Resend(apiKey);
   const founder = founders.find((f) => f.id === b.founder)!;
-  const res = await resend.emails
-    .send({
-      from,
-      to: [b.email, notify],
-      replyTo: site.email,
-      subject: `Cancelled: call with ${founder.firstName} from ${site.shortName}`,
-      html: layout(
-        "Your call has been cancelled",
-        `<p style="margin:0 0 8px;line-height:1.6;color:#c9c1b2">We had to cancel this call. Sorry about that. Book a new time on our site, or reply to this email.</p>${details(b, b.timeZone)}`,
-      ),
-      attachments: [ics(b, true)],
-    })
-    .catch((e) => ({ error: e }));
-  if (res.error) console.error("[email]", res.error);
-  return !res.error;
+  const mail = {
+    replyTo: site.email,
+    subject: `Cancelled: call with ${founder.firstName} from ${site.shortName}`,
+    html: layout(
+      "Your call has been cancelled",
+      `<p style="margin:0 0 8px;line-height:1.6;color:#c9c1b2">We had to cancel this call. Sorry about that. Book a new time on our site, or reply to this email.</p>${details(b, b.timeZone)}`,
+    ),
+    attachments: [ics(b, true)],
+  };
+  const [visitor] = await Promise.all([send({ ...mail, to: b.email }), send({ ...mail, to: notify })]);
+  return result(visitor);
 }
 
-/** Tells the team about a "Join" message. Never throws: returns whether it was sent. */
-export async function sendJoinEmail(j: JoinInput): Promise<boolean> {
-  if (!apiKey) {
-    console.warn("[email] RESEND_API_KEY not set; skipped join email");
-    return false;
+/** Tells the team about a "Join" message. Never throws. */
+export async function sendJoinEmail(j: JoinInput): Promise<Sent> {
+  if (!emailConfigured) {
+    console.warn("[email] email not configured; skipped join email");
+    return NOT_CONFIGURED;
   }
-  const res = await new Resend(apiKey).emails
-    .send({
-      from,
+  return result(
+    await send({
       to: notify,
       replyTo: j.email,
       subject: `Wants to join: ${j.name.replace(/\s+/g, " ")}`,
@@ -148,8 +207,6 @@ ${j.link ? row("Work", `<a href="${esc(j.link)}" style="color:#f3d98e">${esc(j.l
 </table>
 <p style="margin:16px 0 0;padding:16px;border-radius:12px;background:#0d0d0e;line-height:1.6;white-space:pre-wrap">${esc(j.message)}</p>`,
       ),
-    })
-    .catch((e) => ({ error: e }));
-  if (res.error) console.error("[email]", res.error);
-  return !res.error;
+    }),
+  );
 }

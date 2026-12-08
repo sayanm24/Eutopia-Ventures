@@ -70,3 +70,38 @@ test("experiences: required fields, internal work links, partial saved blocks", 
   assert.deepEqual(merged.experiences.spotlight, d.experiences.spotlight);
   assert.deepEqual(mergeSaved({ hero: d.hero }).experiences, d.experiences); // old docs without the block
 });
+
+test("new text blocks: defaults, old saved docs, edits reach the site, labels", () => {
+  const d = defaultEditable();
+  const old = mergeSaved({ hero: d.hero, founders: { sayan: { bio: "Hi" } } }); // saved before whyUs/process/join/nav existed
+  assert.deepEqual(old.sections, d.sections);
+  assert.deepEqual(old.process, d.process);
+  assert.deepEqual(old.nav, d.nav);
+  assert.equal(old.founders.sayan.bio, "Hi");
+  assert.equal(old.founders.sayan.role, d.founders.sayan.role);
+
+  const input = defaultEditable();
+  input.founders.debanjan.role = "Founder";
+  input.founders.debanjan.bio = "Writes the stories.";
+  input.nav["experiences-screenings"] = "Cinema Fan Expo!";
+  input.process.product.steps[0].points.push("Extra point");
+  input.whyUsItems[0].title = "Changed";
+  input.join.headline = "Come build with us";
+  const { value, errors } = sanitizeEditable(input);
+  assert.deepEqual(errors, {});
+  const site = applyEditable(mergeSaved(value));
+  assert.equal(site.founders[0].role, "Founder");
+  assert.equal(site.founders[0].bio, "Writes the stories.");
+  assert.equal(site.process[0].steps[0].points.at(-1), "Extra point");
+  assert.equal(site.process[0].steps[0].start, 1); // weeks stay in code
+  assert.equal(site.whyUs[0].title, "Changed");
+  assert.equal(site.join.headline, "Come build with us");
+  assert.equal(site.nav["experiences-screenings"], "Cinema Fan Expo!");
+  assert.equal(site.founders[0].socials.some((s) => /instagram/i.test(s.href)), false);
+
+  const bad = defaultEditable();
+  bad.nav.faq = " ";
+  bad.process.ai.steps[1].name = "";
+  assert.equal(sanitizeEditable(bad).errors["nav.faq"], "Required.");
+  assert.equal(sanitizeEditable(bad).errors["process.ai.steps.1.name"], "Required.");
+});

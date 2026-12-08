@@ -10,6 +10,7 @@ export default function SettingsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ok, setOk] = useState<string | null>(null);
 
   useEffect(() => {
     adminFetch<{ settings: SiteSettings }>("/api/admin/settings").then((r) => {
@@ -22,11 +23,13 @@ export default function SettingsPage() {
   const save = async (maintenance: boolean) => {
     if (maintenance && !window.confirm("Turn maintenance mode ON? Visitors will see the maintenance page instead of the site (within about 30 seconds).")) return;
     setBusy(true);
+    setOk(null);
     const r = await adminFetch<{ settings: SiteSettings }>("/api/admin/settings", { method: "PUT", body: JSON.stringify({ maintenance, maintenanceMessage: message }) });
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setS(r.data.settings);
     setError(null);
+    setOk(maintenance ? "Maintenance mode is ON. Visitors see the maintenance page within about 30 seconds." : "Maintenance mode is OFF. The site is back online within about 30 seconds.");
     window.dispatchEvent(new Event("eu:settings-changed"));
   };
 
@@ -35,6 +38,7 @@ export default function SettingsPage() {
       <PageTitle title="Settings" />
       <div className="grid max-w-2xl gap-6">
         {error && <Notice tone="error">{error}</Notice>}
+        {ok && <Notice tone="ok">{ok}</Notice>}
         {!s && !error && <p className="text-muted">Loading…</p>}
         {s && (
           <section className="hairline rounded-2xl bg-surface p-6 sm:p-8">

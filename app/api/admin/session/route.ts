@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   if (!rateLimit(`login:${clientIp(req)}`, 10, 10 * 60_000)) return Response.json({ error: "Too many attempts." }, { status: 429 });
   if (!firebaseAdminConfigured) return Response.json({ error: "Firebase Admin is not configured." }, { status: 503 });
   const origin = req.headers.get("origin");
-  if (!origin || new URL(origin).host !== req.headers.get("host")) return Response.json({ error: "Bad origin." }, { status: 403 });
+  if (!origin || new URL(origin).host !== (req.headers.get("x-forwarded-host") ?? req.headers.get("host"))) return Response.json({ error: "Bad origin." }, { status: 403 });
 
   const { idToken } = (await req.json().catch(() => ({}))) as { idToken?: string };
   if (!idToken) return Response.json({ error: "Missing token." }, { status: 400 });

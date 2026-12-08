@@ -25,7 +25,7 @@ npm run dev                    # http://localhost:3000
 1. **Firestore**: in the Firebase console create a Firestore database (production mode, region `asia-south1`). Until it exists, booking shows an "email us" fallback and admin pages show a notice.
 2. **Rules and indexes**: `firebase deploy --only firestore` (uses `firebase.json`, `firestore.rules`, `firestore.indexes.json`), or paste the rules into the console and create the index `bookings: founder ASC, start ASC`.
 3. **Admin sign-in**: enable the **Google** provider in Firebase Authentication, and add your domain under Authentication → Settings → Authorized domains. Put founder emails in `ADMIN_EMAILS`. The first sign-in at `/admin/login` grants the admin claim. `npm run admins:sync` grants and revokes it in bulk.
-4. **Email** (optional at first): add `RESEND_API_KEY`. Without a verified domain, Resend's test sender only delivers to the Resend account owner, so set `EMAIL_FROM` once a domain is verified. Without a key, bookings still work and emails are skipped (logged on the server).
+4. **Email** (optional at first): with no domain, use Gmail: set `SMTP_USER` (your Gmail address) and `SMTP_PASS` (an app password: Google Account → Security → 2-Step Verification → App passwords), and set both in the Vercel project env vars too, then redeploy. SMTP takes priority; otherwise add `RESEND_API_KEY`. Without a verified domain, Resend's test sender only delivers to the Resend account owner, so set `EMAIL_FROM` once a domain is verified. Without a key, bookings still work and emails are skipped (logged on the server).
 5. **Vercel**: import the repo and add the same environment variables. Keep `FIREBASE_PRIVATE_KEY` quoted with `\n` line breaks.
 
 ## Where things live

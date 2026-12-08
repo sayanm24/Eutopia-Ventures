@@ -3,7 +3,9 @@ import { LetsTalkButton } from "@/components/ui/Buttons";
 import { GITHUB_PATH, LINKEDIN_PATH, socialIcon } from "@/components/ui/BrandIcons";
 import { QrCode } from "@/components/ui/QrCode";
 import { Reveal } from "@/components/ui/Reveal";
-import { founders as defaultFounders, type Founder } from "@/content/site";
+import { Headline } from "@/components/sections/Headline";
+import { founders as defaultFounders, sectionHeadings, type Founder, type SectionHeading } from "@/content/site";
+import { isTodoText } from "@/lib/content-schema";
 
 const initials = (name: string) =>
   name
@@ -24,19 +26,19 @@ function safeHost(href: string) {
 /** Brand marks (24×24 paths) drawn in the centre of each QR code. */
 const brandPath = (href: string) => (/linkedin/i.test(safeHost(href)) ? LINKEDIN_PATH : GITHUB_PATH);
 
-export function Founders({ founders = defaultFounders }: { founders?: Founder[] }) {
+export function Founders({ founders = defaultFounders, heading = sectionHeadings.founders }: { founders?: Founder[]; heading?: SectionHeading }) {
   return (
     <section id="founders" aria-labelledby="founders-title" className="px-4 py-24 sm:px-6 sm:py-32">
       <div className="mx-auto max-w-[1240px]">
         <div>
           <p className="eyebrow">
-            <span className="text-gold">✦</span> The founders
+            <span className="text-gold">✦</span> {heading.eyebrow}
           </p>
           <h2
             id="founders-title"
             className="mt-5 max-w-[16ch] font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
           >
-            The two people <span className="text-foil">you’ll work with</span>
+            <Headline h={heading} />
           </h2>
         </div>
 
@@ -101,7 +103,7 @@ export function Founders({ founders = defaultFounders }: { founders?: Founder[] 
                 <h3 id={`founder-${f.id}`} className="relative mt-10 font-display text-[clamp(2rem,4vw,3.2rem)] font-medium leading-none tracking-[-0.025em] text-cream">
                   {f.name}
                 </h3>
-                {f.bio && <p className="relative mt-4 max-w-md leading-relaxed text-muted">{f.bio}</p>}
+                {!isTodoText(f.bio) && <p className="relative mt-4 max-w-md leading-relaxed text-muted">{f.bio}</p>}
 
                 <div className="relative mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
                   {f.socials.some((s) => !isQr(s)) ? (

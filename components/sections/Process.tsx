@@ -2,11 +2,12 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useId, useRef, useState } from "react";
-import { processTracks } from "@/content/site";
+import { Headline } from "@/components/sections/Headline";
+import { processTracks as defaultTracks, sectionHeadings, type ProcessTrack, type SectionHeading } from "@/content/site";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function Process() {
+export function Process({ heading = sectionHeadings.process, processTracks = defaultTracks }: { heading?: SectionHeading; processTracks?: ProcessTrack[] }) {
   const [trackIdx, setTrackIdx] = useState(0);
   const [stepIdx, setStepIdx] = useState(2); // open on "Live prototype": our most distinctive step
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -30,18 +31,16 @@ export function Process() {
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow">
-              <span className="text-gold">✦</span> How we work
+              <span className="text-gold">✦</span> {heading.eyebrow}
             </p>
             <h2
               id="process-title"
               className="mt-5 max-w-[15ch] font-display text-[clamp(2.2rem,5.5vw,4.6rem)] font-medium leading-[1] tracking-[-0.025em] text-cream"
             >
-              A plan you can <span className="text-foil">see, week by week</span>
+              <Headline h={heading} />
             </h2>
           </div>
-          <p className="max-w-sm leading-relaxed text-muted">
-            A typical plan for each kind of project. After our first call you get one made for your project.
-          </p>
+          {heading.body && <p className="max-w-sm leading-relaxed text-muted">{heading.body}</p>}
         </div>
 
         <div role="tablist" aria-label="Project type" className="mt-12 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
@@ -164,8 +163,8 @@ export function Process() {
                   <p className="mt-3 max-w-md leading-relaxed text-muted">{step.summary}</p>
                 </div>
                 <ul className="grid content-start gap-3">
-                  {step.points.map((p) => (
-                    <li key={p} className="flex gap-3 text-cream/90">
+                  {step.points.map((p, n) => (
+                    <li key={`${n}-${p}`} className="flex gap-3 text-cream/90">
                       <span className="mt-2 size-1.5 shrink-0 rounded-full bg-gold" aria-hidden />
                       {p}
                     </li>

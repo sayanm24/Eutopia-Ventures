@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { adminFetch, istTime } from "@/components/admin/api";
 import { Notice, PageTitle } from "@/components/admin/AdminShell";
-import { founders as founderList, statusLabel, works as workList, type FounderId, type WorkStatus } from "@/content/site";
-import { LIMITS, type EditableContent, type Social } from "@/lib/content-schema";
+import { founders as founderList, nav as siteNav, processTracks, statusLabel, works as workList, type FounderId, type HeadingKey, type NavItem, type SectionHeading, type WorkStatus } from "@/content/site";
+import { LIMITS, navKey, type EditableContent, type Social } from "@/lib/content-schema";
 
 interface Record_ {
   content: EditableContent;
@@ -22,8 +22,12 @@ const toDraft = (c: EditableContent): Draft => ({
   works: Object.fromEntries(Object.entries(c.works).map(([id, w]) => [id, { ...w, tags: w.tags.join(", "), year: w.year?.toString() ?? "", url: w.url ?? "" }])),
 });
 
+/** Empty bio/photo are stored as null, so clearing a field doesn't leave the page "Unsaved". */
 const toPayload = (d: Draft): EditableContent => ({
   ...d,
+  founders: Object.fromEntries(
+    Object.entries(d.founders).map(([id, f]) => [id, { ...f, role: f.role.trim(), bio: f.bio?.trim() || null, photo: f.photo?.trim() || null }]),
+  ) as EditableContent["founders"],
   works: Object.fromEntries(
     Object.entries(d.works).map(([id, w]) => [
       id,
@@ -69,10 +73,22 @@ function TextField({ label, path, max, value, error, onChange, multiline = false
 }
 
 const EXP_BLOCKS = [
-  { key: "screenings", label: "Screenings" },
+  { key: "screenings", label: "Cinema Fan Expo (in theatre merch showcase)" },
   { key: "meetups", label: "Meetups" },
   { key: "merch", label: "Merch" },
 ] as const;
+
+const HEADING_BOXES: { key: HeadingKey; label: string; note: string }[] = [
+  { key: "works", label: "Selected works", note: "Home page, above the work cards." },
+  { key: "trailer", label: "Product trailer", note: "Home page trailer section." },
+  { key: "whyUs", label: "About (why us)", note: "Home page About section; the four cards are in “About cards”." },
+  { key: "founders", label: "Founders", note: "Home page founders section." },
+  { key: "faq", label: "FAQ", note: "Headline only; the “write to us” line stays in code." },
+  { key: "services", label: "Services strip", note: "Studio page. Headline and highlighted part aren’t shown here; the right-hand line is." },
+  { key: "process", label: "How we work", note: "Studio page, above the process plans." },
+];
+
+const flatNav = (items: readonly NavItem[]): NavItem[] => items.flatMap((n) => [n, ...flatNav(n.children ?? [])]);
 
 const small = "rounded-full border border-line px-3 py-1 text-xs text-muted hover:border-gold/50 hover:text-cream disabled:opacity-40";
 
@@ -148,7 +164,7 @@ export default function ContentPage() {
       <div className="grid gap-6 pb-28">
         <Notice>
           Edit the text on the public site. Saved changes go live on the next page load. Empty fields and text starting with{" "}
-          <span className="font-mono text-gold">TODO</span> stay hidden on the site. Process plans, Why us and Ask-AI are still edited in{" "}
+          <span className="font-mono text-gold">TODO</span> stay hidden on the site. The Ask-AI prompt, process weeks, the booking dialog text, link targets and a few fixed UI words are still in{" "}
           <code className="font-mono text-gold-light">content/site.ts</code>.
         </Notice>
         {error && <Notice tone="error">{error}</Notice>}
@@ -265,7 +281,7 @@ export default function ContentPage() {
               </div>
             </Card>
 
-            <Card title="Founders" note="Names and roles stay as they are (they’re also used in booking emails).">
+            <Card title="Founders" note="Names stay as they are (they’re also used in booking emails). The bio shows under the name; role shows above it.">
               <div className="grid gap-5 md:grid-cols-2">
                 {founderList.map(({ id, name }) => {
                   const f = draft.founders[id as FounderId];
@@ -274,7 +290,8 @@ export default function ContentPage() {
                   return (
                     <div key={id} className="grid gap-4 rounded-xl border border-line p-4">
                       <p className="font-display text-lg text-cream">{name}</p>
-                      <Field label="Bio" error={e(`${p}.bio`)}>
+                      <TextField label="Role" path={`${p}.role`} max={60} value={f.role} error={e} onChange={(v) => edit((d) => void (d.founders[id].role = v))} />
+                      <Field label="Bio" error={e(`${p}.bio`)} hint="Empty or starting with TODO: nothing is shown.">
                         <textarea rows={4} className={input} aria-invalid={!!e(`${p}.bio`)} maxLength={LIMITS.long} value={f.bio ?? ""} onChange={(ev) => edit((d) => void (d.founders[id].bio = ev.target.value))} />
                       </Field>
                       <Field label="Photo" error={e(`${p}.photo`)} hint="A file in public/, e.g. /founders/sayan.jpg, or an https:// image link.">
@@ -339,6 +356,129 @@ export default function ContentPage() {
               <button type="button" className={`${small} justify-self-start`} disabled={draft.faq.length >= LIMITS.list} onClick={() => edit((d) => void d.faq.push({ q: "", a: "" }))}>
                 + Add question
               </button>
+            </Card>
+
+
+            <Card title="About cards" note="The four cards in the About section (heading is under “Section headings”). Icons stay in order of the first four.">
+              {e("whyUsItems") && <p className="text-xs text-red-300">{e("whyUsItems")}</p>}
+              {draft.whyUsItems.map((w, i) => (
+                <div key={i} className="grid gap-3 rounded-xl border border-line p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="font-mono text-xs text-muted">Card {i + 1}</span>
+                    <div className="flex gap-1.5">
+                      <button type="button" className={small} disabled={i === 0} onClick={() => edit((d) => void d.whyUsItems.splice(i - 1, 0, ...d.whyUsItems.splice(i, 1)))} aria-label={`Move card ${i + 1} up`}>
+                        ↑
+                      </button>
+                      <button type="button" className={small} disabled={i === draft.whyUsItems.length - 1} onClick={() => edit((d) => void d.whyUsItems.splice(i + 1, 0, ...d.whyUsItems.splice(i, 1)))} aria-label={`Move card ${i + 1} down`}>
+                        ↓
+                      </button>
+                      <button type="button" className={small} onClick={() => edit((d) => void d.whyUsItems.splice(i, 1))} aria-label={`Remove card ${i + 1}`}>
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                  <TextField label="Title" path={`whyUsItems.${i}.title`} max={LIMITS.short} value={w.title} error={e} onChange={(v) => edit((d) => void (d.whyUsItems[i].title = v))} />
+                  <TextField label="Text" path={`whyUsItems.${i}.body`} max={LIMITS.medium} multiline value={w.body} error={e} onChange={(v) => edit((d) => void (d.whyUsItems[i].body = v))} />
+                </div>
+              ))}
+              <button type="button" className={`${small} justify-self-start`} disabled={draft.whyUsItems.length >= LIMITS.list} onClick={() => edit((d) => void d.whyUsItems.push({ title: "", body: "" }))}>
+                + Add card
+              </button>
+            </Card>
+
+            <Card title="Section headings" note="Small line, headline and side text of each section. “Highlighted part” is shown in gold after the headline.">
+              <div className="grid gap-5 md:grid-cols-2">
+                {HEADING_BOXES.map(({ key, label, note }) => (
+                  <div key={key} className="grid gap-4 rounded-xl border border-line p-4">
+                    <div>
+                      <p className="font-display text-lg text-cream">{label}</p>
+                      <p className="text-xs text-muted">{note}</p>
+                    </div>
+                    {(["eyebrow", "headline", "accent", "body"] as (keyof SectionHeading)[]).map((k) => (
+                      <TextField
+                        key={k}
+                        label={{ eyebrow: "Small line", headline: "Headline", accent: "Highlighted part (optional)", body: "Side text (optional)" }[k]}
+                        path={`sections.${key}.${k}`}
+                        max={k === "body" ? LIMITS.medium : LIMITS.short}
+                        multiline={k === "body"}
+                        value={draft.sections[key][k]}
+                        error={e}
+                        onChange={(v) => edit((d) => void (d.sections[key][k] = v))}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <Card title="Join" note="The “Want to build with us?” section on the home page. The last two words of the headline are shown in gold.">
+                <TextField label="Small line" path="join.eyebrow" max={LIMITS.short} value={draft.join.eyebrow} error={e} onChange={(v) => edit((d) => void (d.join.eyebrow = v))} />
+                <TextField label="Headline" path="join.headline" max={LIMITS.short} value={draft.join.headline} error={e} onChange={(v) => edit((d) => void (d.join.headline = v))} />
+                <TextField label="Text" path="join.body" max={LIMITS.medium} multiline value={draft.join.body} error={e} onChange={(v) => edit((d) => void (d.join.body = v))} />
+              </Card>
+              <Card title="Studio card" note="The home page card that leads to /studio, and the top of the Studio page.">
+                <TextField label="Small line" path="studioCard.eyebrow" max={LIMITS.short} value={draft.studioCard.eyebrow} error={e} onChange={(v) => edit((d) => void (d.studioCard.eyebrow = v))} />
+                <TextField label="Headline" path="studioCard.headline" max={LIMITS.short} value={draft.studioCard.headline} error={e} onChange={(v) => edit((d) => void (d.studioCard.headline = v))} />
+                <TextField label="Text" path="studioCard.body" max={LIMITS.medium} multiline value={draft.studioCard.body} error={e} onChange={(v) => edit((d) => void (d.studioCard.body = v))} />
+                <TextField label="Link label" path="studioCard.linkLabel" max={LIMITS.short} value={draft.studioCard.linkLabel} error={e} onChange={(v) => edit((d) => void (d.studioCard.linkLabel = v))} />
+              </Card>
+            </div>
+
+            <Card title="Menu labels" note="The words in the sidebar and footer menu. Where each link goes stays fixed.">
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {flatNav(siteNav).map((n) => {
+                  const k = navKey(n.href);
+                  return <TextField key={k} label={`${n.label} (${n.href})`} path={`nav.${k}`} max={30} value={draft.nav[k] ?? ""} error={e} onChange={(v) => edit((d) => void (d.nav[k] = v))} />;
+                })}
+              </div>
+            </Card>
+
+            <Card title="Process plans" note="Studio page, “How we work”. Track and step names, summaries and bullet points. Weeks and the step order stay in code.">
+              {processTracks.map((t) => {
+                const tr = draft.process[t.id];
+                const tp = `process.${t.id}`;
+                return (
+                  <div key={t.id} className="grid gap-4 rounded-xl border border-line p-4">
+                    <p className="font-display text-lg text-cream">{t.label} <span className="font-mono text-xs text-muted">· {t.weeks} weeks</span></p>
+                    <TextField label="Track name (tab)" path={`${tp}.label`} max={40} value={tr.label} error={e} onChange={(v) => edit((d) => void (d.process[t.id].label = v))} />
+                    <div className="grid gap-4 md:grid-cols-2">
+                      {tr.steps.map((st, n) => {
+                        const sp = `${tp}.steps.${n}`;
+                        return (
+                          <div key={n} className="grid gap-3 rounded-xl border border-line/70 p-3">
+                            <span className="font-mono text-xs text-muted">
+                              Step {n + 1} · {t.steps[n].start === t.steps[n].end ? `week ${t.steps[n].start}` : `weeks ${t.steps[n].start}–${t.steps[n].end}`}
+                            </span>
+                            <TextField label="Name" path={`${sp}.name`} max={60} value={st.name} error={e} onChange={(v) => edit((d) => void (d.process[t.id].steps[n].name = v))} />
+                            <TextField label="Summary" path={`${sp}.summary`} max={LIMITS.medium} multiline value={st.summary} error={e} onChange={(v) => edit((d) => void (d.process[t.id].steps[n].summary = v))} />
+                            <div className="text-sm text-cream/90">
+                              Bullet points
+                              {e(`${sp}.points`) && <span className="mt-1 block text-xs text-red-300">{e(`${sp}.points`)}</span>}
+                              <div className="mt-1.5 grid gap-2">
+                                {st.points.map((pt, k) => (
+                                  <div key={k}>
+                                    <div className="flex gap-2">
+                                      <input aria-label={`Point ${k + 1}`} className={`${input} mt-0`} aria-invalid={!!e(`${sp}.points.${k}`)} maxLength={150} value={pt} onChange={(ev) => edit((d) => void (d.process[t.id].steps[n].points[k] = ev.target.value))} />
+                                      <button type="button" className={small} onClick={() => edit((d) => void d.process[t.id].steps[n].points.splice(k, 1))} aria-label={`Remove point ${k + 1}`}>
+                                        ✕
+                                      </button>
+                                    </div>
+                                    {e(`${sp}.points.${k}`) && <span className="mt-1 block text-xs text-red-300">{e(`${sp}.points.${k}`)}</span>}
+                                  </div>
+                                ))}
+                                <button type="button" className={`${small} justify-self-start`} disabled={st.points.length >= LIMITS.list} onClick={() => edit((d) => void d.process[t.id].steps[n].points.push(""))}>
+                                  + Add point
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </Card>
 
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted">
