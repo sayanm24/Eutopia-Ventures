@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import Image from "next/image";
 import { useRef } from "react";
 import { HiddenTag } from "@/components/ui/HiddenTag";
 import { Headline } from "@/components/sections/Headline";
@@ -126,12 +127,31 @@ function WorkCard({
         <div
           className="relative min-h-[220px] overflow-hidden border-t border-line sm:min-h-[300px] md:border-t-0 md:border-l"
           style={{ background: `radial-gradient(120% 90% at 70% 20%, ${work.visual.to}, ${work.visual.from} 70%)` }}
-          aria-hidden
+          aria-hidden={work.image ? undefined : true}
         >
-          <Motif id={work.id} accent={work.visual.accent} />
-          <span className="pointer-events-none absolute -bottom-[0.18em] -right-[0.04em] select-none font-display text-[clamp(8rem,18vw,15rem)] font-semibold leading-none tracking-[-0.05em] text-cream/[0.06]">
-            {work.name.charAt(0)}
-          </span>
+          {work.image ? (
+            <>
+              {work.image.fit === "contain" && (
+                // Same picture, blurred and enlarged, fills the space the whole image leaves free
+                <Image src={work.image.src} alt="" aria-hidden fill sizes="30vw" className="scale-110 object-cover opacity-70 blur-2xl" />
+              )}
+              <Image
+                src={work.image.src}
+                alt={work.image.alt}
+                fill
+                sizes="(min-width: 768px) 55vw, 100vw"
+                className={work.image.fit === "contain" ? "object-contain" : "object-cover"}
+                style={{ objectPosition: work.image.position ?? "center" }}
+              />
+            </>
+          ) : (
+            <>
+              <Motif id={work.id} accent={work.visual.accent} />
+              <span className="pointer-events-none absolute -bottom-[0.18em] -right-[0.04em] select-none font-display text-[clamp(8rem,18vw,15rem)] font-semibold leading-none tracking-[-0.05em] text-cream/[0.06]">
+                {work.name.charAt(0)}
+              </span>
+            </>
+          )}
         </div>
 
         <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 rounded-[inherit] bg-ink" />

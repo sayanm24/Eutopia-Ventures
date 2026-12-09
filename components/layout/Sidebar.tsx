@@ -13,8 +13,12 @@ import { site, type NavIcon, type NavItem } from "@/content/site";
 const RAIL = 72; // collapsed width (px)
 const FULL = 300; // widest point of the open panel (px)
 const R = 22; // corner radius
-const BUMP = 48; // extra room on the right for the pointer bulge (px)
-const MID = 0.485; // resting height of the curve's peak, as a fraction of the panel
+const BUMP = 48; // spare width to the right of the panel (px)
+const MID = 0.485; // resting height of the dent, as a fraction of the panel
+const DENT_RAIL = 10; // deepest dent on the 72px rail: stops short of the icons (right edge ~54px)
+const DENT_OPEN = 28; // deepest dent when open: stops short of the menu rows (right edge ~258px)
+/** Home-page cards that stand in for another page's nav item (card id -> nav href). */
+const HUBS: Record<string, string> = { "experiences-spotlight": "/experiences", "studio-card": "/studio" };
 
 /* Open state lives outside React so it survives the page swap (each page renders its own Sidebar). */
 type State = { open: boolean; group: string | null; pinned: boolean };
@@ -48,7 +52,7 @@ const Icon = ({ d, className = "size-[1.15rem]" }: { d: string; className?: stri
   </svg>
 );
 
-/** Glass outline: rounded left side, straight right edge; a bulge pushes outward at the pointer's height. */
+/** Glass outline: rounded left side, straight right edge; a negative `amp` dents it inward at the pointer's height. */
 function outline(p: number, h: number, amp: number, fy: number) {
   const W = RAIL + (FULL - RAIL) * p;
   const i = 0.75; // keeps the 1.5px stroke inside the box
@@ -95,10 +99,13 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
   // ---------- active item ----------
   const ids = useMemo(() => {
     const here = nav.flatMap((n) => [n, ...(n.children ?? [])]).filter((n) => pathOf(n.href) === page);
-    return ["home", ...here.flatMap((n) => hashOf(n.href) ?? [])];
+    const hrefs = new Set(nav.map((n) => n.href));
+    const hubs = page === "/" ? Object.keys(HUBS).filter((id) => hrefs.has(HUBS[id])) : [];
+    return ["home", ...hubs, ...here.flatMap((n) => hashOf(n.href) ?? [])];
   }, [nav, page]);
   const section = useActiveSection(ids);
-  const activeHref = section === "home" ? page : `${page}#${section}`;
+  // A hub card lights its page's item (the parent, not a child, so its group stays folded).
+  const activeHref = section === "home" ? page : page === "/" && HUBS[section] ? HUBS[section] : `${page}#${section}`;
   const pageGroup = nav.find((n) => n.children?.length && n.href === page)?.href ?? null;
 
   // ---------- shape ----------
@@ -109,12 +116,13 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
   const v = useVelocity(p);
   const fyTarget = useMotionValue(MID);
   const fy = useSpring(fyTarget, { stiffness: 120, damping: 16, mass: 1 });
-  const ampTarget = useMotionValue(0);
+  const ampTarget = useMotionValue(0); // dent strength, 0..1
   const amp = useSpring(ampTarget, { stiffness: 210, damping: 11, mass: 1 });
   const d = useTransform(() => {
-    const total = amp.get() + Math.max(-20, Math.min(20, v.get() * 6));
-    // Never below 0: an inward dent (spring overshoot, fast close) left a gap between the rim and the glass.
-    return outline(p.get(), h || 800, Math.max(0, Math.min(BUMP - 4, total)), fy.get());
+    const max = DENT_RAIL + (DENT_OPEN - DENT_RAIL) * Math.max(0, Math.min(1, p.get()));
+    const depth = amp.get() * max + Math.min(12, Math.abs(v.get()) * 6);
+    // Inward only and never past the buttons. Clip and rim both draw this one path, so they cannot part.
+    return outline(p.get(), h || 800, -Math.max(0, Math.min(max, depth)), fy.get());
   });
   const lastMove = useRef<{ y: number; t: number } | null>(null);
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -182,9 +190,9 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
       const last = lastMove.current;
       const speed = last ? Math.abs(e.clientY - last.y) / Math.max(1, now - last.t) : 0;
       lastMove.current = { y: e.clientY, t: now };
-      ampTarget.set(Math.min(BUMP - 4, 12 + speed * 30));
+      ampTarget.set(Math.min(1, 0.4 + speed));
       clearTimeout(rest.current);
-      rest.current = setTimeout(() => ampTarget.set(12), 140);
+      rest.current = setTimeout(() => ampTarget.set(0.4), 140);
     },
     onPointerLeave: (e: React.PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -226,8 +234,19 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
     };
   }, [open, hide]);
 
-  // Let the highlight land on the new item before the panel folds away.
-  const hideSoon = () => setTimeout(hide, 380);
+  // Phones/tablets (overlay drawer, no hover): let the highlight land, then fold away.
+  // Desktop: a click keeps the panel open; it closes when the mouse leaves (wantClose).
+  const hideSoon = () => {
+    if (!desktop()) setTimeout(hide, 380);
+  };
+
+  // A route change mounts this Sidebar already open; if the mouse is no longer over it, close as on leave.
+  useEffect(() => {
+    if (!state.open || state.pinned || !desktop()) return;
+    hovering.current = !!panel.current?.matches(":hover");
+    if (!hovering.current) wantClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only
+  }, []);
 
   // Tooltips sit outside the panel, because the panel is clipped to its glass shape.
   const [tip, setTip] = useState<{ label: string; y: number } | null>(null);

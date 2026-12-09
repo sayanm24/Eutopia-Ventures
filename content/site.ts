@@ -17,6 +17,8 @@ export interface Work {
   url: string | null;
   /** Placeholder visual until real screenshots exist: two gradient stops. */
   visual: { from: string; to: string; accent: string };
+  /** Real artwork for the card's visual side. fit "cover" (default) crops to fill; "contain" shows the whole image over a blurred copy of itself. position = CSS object-position. */
+  image?: { src: string; alt: string; position?: string; fit?: "cover" | "contain" };
 }
 
 export interface Founder {
@@ -180,6 +182,7 @@ export const works: Work[] = [
     year: 2026,
     url: "https://eutopia-weather.vercel.app",
     visual: { from: "#0E1A3A", to: "#2B4C8C", accent: "#F3D98E" },
+    image: { src: "/media/works/skyhaze.png", alt: "SkyHaze on phone and laptop: live forecast, 3D weather globe and music for the weather", fit: "contain" },
   },
   {
     id: "fandom-fest",
@@ -190,6 +193,7 @@ export const works: Work[] = [
     year: null,
     url: "/experiences",
     visual: { from: "#2A0F1F", to: "#6B1E3A", accent: "#F3D98E" },
+    image: { src: "/media/works/experiences.png", alt: "EUTOPIA Experiences merch stand in a cinema lobby: T-shirts, figures, keychains and order QR codes", position: "58% 50%" },
   },
   {
     id: "eutopia-chat",

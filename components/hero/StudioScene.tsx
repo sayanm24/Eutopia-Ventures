@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { TimeIn } from "@/components/ui/Clock";
-import { HiddenTag } from "@/components/ui/HiddenTag";
 import { site, statusLabel, studioStory, works as defaultWorks } from "@/content/site";
 import type { ShownWork } from "@/lib/visibility-schema";
 import "./hero-scene.css";
@@ -158,13 +157,11 @@ export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
         {/* Who is doing what, in step with the two screens */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 bg-gradient-to-t from-ink/90 via-ink/45 to-transparent p-4 pt-16 text-sm sm:p-6 sm:pt-20 sm:text-base">
           <p>
-            <span className="block font-medium text-cream">Sayan, CTO</span>
             <span key={now.build} className="studio-swap block text-cream/75">
               {now.build}
             </span>
           </p>
           <p className="text-right">
-            <span className="block font-medium text-cream">Debanjan, CEO</span>
             <span key={now.business} className="studio-swap block text-cream/75">
               {now.business}
             </span>
@@ -206,7 +203,6 @@ export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
                 </span>
                 <span className="mt-0.5 flex items-center gap-2 text-sm text-muted">
                   {statusLabel[work.status]}
-                  {work.hidden && <HiddenTag inline label="Hidden" />}
                 </span>
               </button>
             </li>
