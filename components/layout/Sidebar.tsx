@@ -113,7 +113,8 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
   const amp = useSpring(ampTarget, { stiffness: 210, damping: 11, mass: 1 });
   const d = useTransform(() => {
     const total = amp.get() + Math.max(-20, Math.min(20, v.get() * 6));
-    return outline(p.get(), h || 800, Math.max(-20, Math.min(BUMP - 4, total)), fy.get());
+    // Never below 0: an inward dent (spring overshoot, fast close) left a gap between the rim and the glass.
+    return outline(p.get(), h || 800, Math.max(0, Math.min(BUMP - 4, total)), fy.get());
   });
   const lastMove = useRef<{ y: number; t: number } | null>(null);
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -297,7 +298,8 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
           className="side-glass pointer-events-auto flex h-full w-full flex-col pt-3 pb-3"
         >
           {/* Fold button: centred on the rail, slides to the right edge when open */}
-          <div className="relative h-11 shrink-0">
+          {/* Collapses when open so the button lands level with the brand row */}
+          <div className={`relative shrink-0 transition-[height] duration-500 ease-silk ${open ? "h-0" : "h-11"}`}>
             <button
               ref={toggleRef}
               type="button"
@@ -310,13 +312,13 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
               aria-label={open ? "Collapse menu" : "Expand menu"}
               aria-expanded={open}
               aria-controls="site-sidebar"
-              className="absolute top-0.5 left-4 grid size-10 place-items-center rounded-xl border border-white/10 bg-white/[0.06] text-cream transition-[translate,background-color] duration-500 ease-silk hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
-              style={{ translate: open ? `${FULL - 90}px 0` : "0 0" }}
+              className="absolute top-0.5 left-4 z-10 grid size-10 place-items-center rounded-xl border border-white/10 bg-white/[0.06] text-cream transition-[translate,background-color] duration-500 ease-silk [--by:19px] short:[--by:15px] hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-gold"
+              style={{ translate: open ? `${FULL - 90}px var(--by)` : "0 0" }}
             >
               <Icon d="M5 5v14M9 12h11M15.5 7.5L20 12l-4.5 4.5" className={`size-4 transition-[rotate] duration-500 ease-silk ${open ? "rotate-180" : ""}`} />
             </button>
           </div>
-          <span aria-hidden className="mx-4 mt-2 h-px shrink-0 bg-white/10" />
+          <span aria-hidden className={`mx-4 mt-2 h-px shrink-0 bg-white/10 transition-opacity duration-300 ${open ? "opacity-0" : ""}`} />
 
           {/* Brand */}
           <NavLink {...link("/")} onClick={hideSoon} className="group flex h-16 shrink-0 items-center gap-3 pl-3 short:h-14 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-gold" aria-label={`${site.name}, home`}>

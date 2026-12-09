@@ -1,8 +1,9 @@
+import { Announcement } from "@/components/announce/Announcement";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Footer } from "@/components/sections/Contact";
 import { ExperienceBlock, ExperiencesCta, ExperiencesIntro } from "@/components/sections/Experiences";
 import { Gate, HiddenPageNotice, statusFor } from "@/components/views/gate";
-import { nav as siteNav } from "@/content/site";
+import { nav as siteNav, site } from "@/content/site";
 import { applyNavLabels } from "@/lib/content-schema";
 import { getSiteContent } from "@/lib/content";
 import { getVisibility } from "@/lib/visibility";
@@ -19,6 +20,8 @@ export async function ExperiencesView({ preview }: { preview: boolean }) {
 
   return (
     <>
+      {/* Gift pop-up only (not the banner): closing it once hides it on every page for the visit. */}
+      {c.announcement.mode === "popup" && <Announcement a={c.announcement} email={site.email} />}
       <Sidebar nav={nav} status={status} />
       <HiddenPageNotice shown={pageShown(v, "experiences", preview)} />
       <main className="beside-rail">

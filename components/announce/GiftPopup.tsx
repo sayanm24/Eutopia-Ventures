@@ -167,7 +167,7 @@ export function GiftPopup({ a, email }: { a: A; email: string }) {
               >
                 <div aria-hidden className="pointer-events-none absolute -top-24 -right-20 size-72 rounded-full bg-gold/15 blur-3xl" />
                 <p className="eyebrow relative">
-                  <span className="text-gold">✦</span> For you
+                  <span className="text-gold">✦</span> For cinemas and venues
                 </p>
                 <h2 id={titleId} className="text-foil relative mt-4 font-display text-[clamp(1.8rem,6vw,2.5rem)] leading-[1.05] font-medium tracking-[-0.02em]">
                   {a.headline}

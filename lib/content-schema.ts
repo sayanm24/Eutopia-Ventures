@@ -33,6 +33,8 @@ import {
 export interface Social {
   label: string;
   href: string;
+  /** How the founder card shows it: a QR code or the name as a text link. Unset = QR for LinkedIn/GitHub. */
+  show?: "qr" | "word";
 }
 
 export interface EditableWork {
@@ -299,7 +301,8 @@ function socials(v: unknown, path: string, errors: Errors): Social[] {
     const label = typeof o.label === "string" ? o.label.trim() : "";
     const href = typeof o.href === "string" ? o.href.trim() : "";
     if (!label && !href) return null; // empty row
-    const out = { label: text(label, `${path}.${i}.label`, 40, errors), href: url(href, `${path}.${i}.href`, errors) ?? "" };
+    const out: Social = { label: text(label, `${path}.${i}.label`, 40, errors), href: url(href, `${path}.${i}.href`, errors) ?? "" };
+    if (o.show === "qr" || o.show === "word") out.show = o.show;
     if (!href) errors[`${path}.${i}.href`] = "Required.";
     return out;
   });

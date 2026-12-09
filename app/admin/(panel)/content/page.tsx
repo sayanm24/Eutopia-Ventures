@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { adminFetch, istTime } from "@/components/admin/api";
 import { Notice, PageTitle } from "@/components/admin/AdminShell";
 import { founders as founderList, nav as siteNav, processTracks, statusLabel, works as workList, type FounderId, type HeadingKey, type NavItem, type SectionHeading, type WorkStatus } from "@/content/site";
-import { LIMITS, navKey, type AnnouncementMode, type EditableContent, type Social } from "@/lib/content-schema";
+import { LIMITS, navKey, type AnnouncementMode, type EditableContent } from "@/lib/content-schema";
 
 interface Record_ {
   content: EditableContent;
@@ -319,7 +319,7 @@ export default function ContentPage() {
                 {founderList.map(({ id, name }) => {
                   const f = draft.founders[id as FounderId];
                   const p = `founders.${id}`;
-                  const setSocial = (i: number, k: keyof Social, v: string) => edit((d) => void (d.founders[id].socials[i][k] = v));
+                  const setSocial = (i: number, k: "label" | "href", v: string) => edit((d) => void (d.founders[id].socials[i][k] = v));
                   return (
                     <div key={id} className="grid gap-4 rounded-xl border border-line p-4">
                       <p className="font-display text-lg text-cream">{name}</p>
@@ -334,20 +334,35 @@ export default function ContentPage() {
                         Links
                         <div className="mt-1.5 grid gap-2">
                           {f.socials.map((s, i) => (
-                            <div key={i}>
-                              <div className="flex gap-2">
-                                <input aria-label="Link label" placeholder="LinkedIn" className={`${input} mt-0 w-32 shrink-0`} maxLength={40} value={s.label} onChange={(ev) => setSocial(i, "label", ev.target.value)} />
-                                <input aria-label="Link URL" placeholder="https://" className={`${input} mt-0`} aria-invalid={!!e(`${p}.socials.${i}.href`)} value={s.href} onChange={(ev) => setSocial(i, "href", ev.target.value)} />
-                                <button type="button" className={small} onClick={() => edit((d) => void d.founders[id].socials.splice(i, 1))} aria-label={`Remove link ${i + 1}`}>
+                            <div key={i} className="grid gap-2 rounded-xl border border-line/70 p-3">
+                              {/* Row 1: name shown + QR code / word choice + remove. Row 2: the link. */}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input aria-label={`Link ${i + 1} name`} placeholder="Name, e.g. LinkedIn" className={`${input} mt-0 w-auto min-w-0 flex-1 basis-40`} maxLength={40} value={s.label} onChange={(ev) => setSocial(i, "label", ev.target.value)} />
+                                <div role="radiogroup" aria-label={`Link ${i + 1} shows as`} className="flex shrink-0 rounded-full border border-line p-0.5 text-xs">
+                                  {(["qr", "word"] as const).map((m) => {
+                                    const on = (s.show ?? (/(linkedin|github)\.com/i.test(s.href) ? "qr" : "word")) === m;
+                                    return (
+                                      <button
+                                        key={m} type="button" role="radio" aria-checked={on}
+                                        className={`rounded-full px-3 py-1 ${on ? "bg-gold/20 text-cream" : "text-muted hover:text-cream"}`}
+                                        onClick={() => edit((d) => void (d.founders[id].socials[i].show = m))}
+                                      >
+                                        {m === "qr" ? "QR code" : "Word"}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                                <button type="button" className={`${small} shrink-0`} onClick={() => edit((d) => void d.founders[id].socials.splice(i, 1))} aria-label={`Remove link ${i + 1}`}>
                                   ✕
                                 </button>
                               </div>
+                              <input aria-label={`Link ${i + 1} URL`} placeholder="Link, e.g. https://linkedin.com/in/…" className={`${input} mt-0`} aria-invalid={!!e(`${p}.socials.${i}.href`)} value={s.href} onChange={(ev) => setSocial(i, "href", ev.target.value)} />
                               {(e(`${p}.socials.${i}.label`) || e(`${p}.socials.${i}.href`)) && (
                                 <span className="mt-1 block text-xs text-red-300">{e(`${p}.socials.${i}.label`) ?? e(`${p}.socials.${i}.href`)}</span>
                               )}
                             </div>
                           ))}
-                          <button type="button" className={`${small} justify-self-start`} onClick={() => edit((d) => void d.founders[id].socials.push({ label: "", href: "" }))}>
+                          <button type="button" className={`${small} justify-self-start`} onClick={() => edit((d) => void d.founders[id].socials.push({ label: "", href: "", show: "word" }))}>
                             + Add link
                           </button>
                         </div>

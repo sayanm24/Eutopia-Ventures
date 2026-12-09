@@ -131,7 +131,11 @@ export function Footer({ founders = defaultFounders, nav = siteNav }: { founders
             </ul>
           </div>
         </div>
-        <div className="mx-auto mt-12 flex max-w-[1240px] flex-wrap justify-between gap-3 border-t border-line pt-6 text-xs text-muted">
+        <p className="mx-auto mt-12 max-w-[1240px] border-t border-line pt-8 text-sm leading-relaxed text-muted sm:text-base">
+          {site.name} is a registered MSME under the Government of India&apos;s Udyam scheme. Udyam Registration No.{" "}
+          <span className="whitespace-nowrap text-cream/80">{site.udyam}</span>
+        </p>
+        <div className="mx-auto mt-4 flex max-w-[1240px] flex-wrap justify-between gap-3 border-t border-line pt-6 text-xs text-muted">
           <p suppressHydrationWarning>
             © {now ? now.getFullYear() : ""} {site.name}. {site.location}.
           </p>

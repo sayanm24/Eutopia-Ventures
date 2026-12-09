@@ -26,7 +26,7 @@ export interface Founder {
   role: string;
   bio: string | null; // TODO
   photo: string | null; // path under /public, e.g. "/founders/sayan.jpg"
-  socials: { label: string; href: string }[];
+  socials: { label: string; href: string; show?: "qr" | "word" }[];
 }
 
 export interface ProcessStep {
@@ -60,6 +60,7 @@ export const site = {
     "EUTOPIA VENTURES is a founder-led studio in Kolkata, India. We build ventures, brands, experiences and digital products: web apps, AI products, brand identities and fan experiences.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   email: "team.eutopiaventures@gmail.com",
+  udyam: "UDYAM-WB-10-0236751", // MSME Udyam registration, shown in the footer
   phone: null as string | null, // hidden while null
   domain: null as string | null, // TODO: buy a domain (needed for branded booking emails)
   location: "Kolkata, India",

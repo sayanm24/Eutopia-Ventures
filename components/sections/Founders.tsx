@@ -13,8 +13,9 @@ const initials = (name: string) =>
     .map((p) => p[0])
     .join("");
 
-/** LinkedIn and GitHub links show as scannable QR codes; the rest stay text links. */
-const isQr = (s: { href: string }) => /(^|\.)(linkedin|github)\.com$/i.test(safeHost(s.href));
+/** Each link shows as a QR code or a text link, as picked in admin; unpicked LinkedIn/GitHub links are QR codes. */
+const isQr = (s: { href: string; show?: "qr" | "word" }) =>
+  s.show ? s.show === "qr" :/(^|\.)(linkedin|github)\.com$/i.test(safeHost(s.href));
 function safeHost(href: string) {
   try {
     return new URL(href).hostname;
