@@ -30,7 +30,7 @@ export default function MaintenancePage() {
     <main className="relative flex min-h-dvh items-center justify-center overflow-hidden px-6 py-16">
       <div aria-hidden className="pointer-events-none absolute top-1/2 left-1/2 size-[40rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/[0.08] blur-3xl" />
       <div className="relative max-w-xl text-center">
-        <LogoLockup className="mx-auto w-36" />
+        <LogoLockup className="mx-auto text-lg" />
         <p className="eyebrow mt-12">
           <span className="text-gold">✦</span> Under maintenance
         </p>

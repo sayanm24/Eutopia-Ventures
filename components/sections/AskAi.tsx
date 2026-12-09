@@ -42,7 +42,7 @@ export function AskAi() {
 
   return (
     <section id="askai" aria-labelledby="askai-title" className="px-4 py-24 sm:px-6 sm:py-28">
-      <div className="hairline relative mx-auto max-w-[1240px] overflow-hidden rounded-[2rem] bg-surface p-7 sm:p-12">
+      <div className="hairline relative mx-auto max-w-[1240px] overflow-hidden rounded-[2rem] tile p-7 sm:p-12">
         <div aria-hidden className="pointer-events-none absolute -bottom-40 -left-20 size-[28rem] rounded-full bg-gold/10 blur-3xl" />
         <div className="relative grid gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
           <div>

@@ -7,7 +7,7 @@ export function ExperiencesSpotlight({ spotlight }: { spotlight: ExperiencesCont
     <section id="experiences-spotlight" aria-labelledby="experiences-spotlight-title" className="px-4 pt-24 sm:px-6 sm:pt-32">
       <Link
         href="/experiences"
-        className="group hairline relative mx-auto block max-w-[1240px] overflow-hidden rounded-[2rem] bg-surface p-8 transition-colors hover:bg-surface/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:p-12"
+        className="group hairline relative mx-auto block max-w-[1240px] overflow-hidden rounded-[2rem] tile p-8 transition-colors hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:p-12"
       >
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-[28rem] rounded-full bg-[#6B1E3A]/40 blur-3xl" />
         <div className="relative">

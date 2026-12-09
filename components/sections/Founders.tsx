@@ -46,7 +46,7 @@ export function Founders({ founders = defaultFounders, heading = sectionHeadings
         <div className="mt-14 grid gap-5 md:grid-cols-2">
           {founders.map((f, i) => (
             <Reveal key={f.id} delay={i * 0.1}>
-              <article aria-labelledby={`founder-${f.id}`} className="hairline group relative h-full overflow-hidden rounded-[2rem] bg-surface p-7 sm:p-10">
+              <article aria-labelledby={`founder-${f.id}`} className="hairline group relative h-full overflow-hidden rounded-[2rem] tile p-7 sm:p-10">
                 <div
                   aria-hidden
                   className="pointer-events-none absolute -top-32 -right-32 size-80 rounded-full bg-gold/10 opacity-60 blur-3xl transition-opacity duration-700 group-hover:opacity-100"

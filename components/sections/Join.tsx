@@ -65,7 +65,7 @@ export function Join({ join = defaultJoin }: { join?: JoinContent }) {
           <p className="mt-6 max-w-md leading-relaxed text-muted">{join.body}</p>
         </div>
 
-        <div className="hairline rounded-[2rem] bg-surface p-6 sm:p-10">
+        <div className="hairline rounded-[2rem] tile p-6 sm:p-10">
           {status === "sent" ? (
             <div role="status" className="flex h-full min-h-72 flex-col items-center justify-center text-center">
               <span aria-hidden className="bg-foil grid size-16 place-items-center rounded-full text-2xl text-ink">

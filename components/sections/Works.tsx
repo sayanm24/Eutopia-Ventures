@@ -72,7 +72,7 @@ function WorkCard({
       <motion.article
         style={{ scale, transformOrigin: "50% 0%" }}
         aria-labelledby={`work-${work.id}`}
-        className="hairline relative grid overflow-hidden rounded-[2rem] bg-surface shadow-[0_-20px_60px_-30px_rgba(0,0,0,0.9)] md:min-h-[min(68vh,560px)] md:grid-cols-[1fr_1.15fr]"
+        className="hairline relative grid overflow-hidden rounded-[2rem] tile-solid shadow-[0_-20px_60px_-30px_rgba(0,0,0,0.9)] md:min-h-[min(68vh,560px)] md:grid-cols-[1fr_1.15fr]"
       >
         {/* Text side */}
         <div className="flex flex-col p-6 sm:p-9 md:p-11">

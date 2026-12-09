@@ -8,7 +8,7 @@ export function StudioCard({ studioCard = defaultCard }: { studioCard?: StudioCa
     <section id="studio-card" aria-labelledby="studio-card-title" className="px-4 pt-6 sm:px-6 sm:pt-8">
       <Link
         href="/studio"
-        className="group hairline relative mx-auto block max-w-[1240px] overflow-hidden rounded-[2rem] bg-surface p-8 transition-colors hover:bg-surface/80 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:p-12"
+        className="group hairline relative mx-auto block max-w-[1240px] overflow-hidden rounded-[2rem] tile p-8 transition-colors hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold sm:p-12"
       >
         <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 size-[28rem] rounded-full bg-gold/[0.08] blur-3xl" />
         <div className="relative">

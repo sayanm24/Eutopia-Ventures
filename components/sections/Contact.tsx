@@ -52,7 +52,7 @@ export function Contact({ cta = defaultCta, status = site.status }: { cta?: { he
 
           <div className="mt-10 flex flex-wrap items-center gap-4">
             <LetsTalkButton size="lg" label="Book a free 30-min call" />
-            <a href={`mailto:${site.email}`} className="h-14 content-center rounded-full px-4 text-cream underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold-light">
+            <a href={`mailto:${site.email}`} className="h-14 content-center rounded-full text-cream underline sm:px-4 decoration-gold/40 underline-offset-4 transition-colors hover:text-gold-light">
               {site.email}
             </a>
           </div>
@@ -86,10 +86,10 @@ export function Contact({ cta = defaultCta, status = site.status }: { cta?: { he
 export function Footer({ founders = defaultFounders, nav = siteNav }: { founders?: Founder[]; nav?: readonly NavItem[] }) {
   const now = useNow(60000);
   return (
-      <footer className="beside-rail border-t border-line px-4 py-12 sm:px-6">
+      <footer className="border-t border-line px-4 py-12 sm:px-6">
         <div className="mx-auto grid max-w-[1240px] gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
           <div>
-            <LogoLockup className="w-32" />
+            <LogoLockup className="text-base" />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">{site.description}</p>
           </div>
           <nav aria-label="Footer">

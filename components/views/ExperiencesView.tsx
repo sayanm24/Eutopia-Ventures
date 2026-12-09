@@ -1,4 +1,5 @@
 import { Announcement } from "@/components/announce/Announcement";
+import { Screen } from "@/components/layout/Screen";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Footer } from "@/components/sections/Contact";
 import { ExperienceBlock, ExperiencesCta, ExperiencesIntro } from "@/components/sections/Experiences";
@@ -24,18 +25,20 @@ export async function ExperiencesView({ preview }: { preview: boolean }) {
       {c.announcement.mode === "popup" && <Announcement a={c.announcement} email={site.email} />}
       <Sidebar nav={nav} status={status} />
       <HiddenPageNotice shown={pageShown(v, "experiences", preview)} />
-      <main className="beside-rail">
-        <ExperiencesIntro content={e} />
-        {BLOCKS.map((id, i) => (
-          <Gate key={id} shown={sectionShown(v, `experiences.${id}`, preview)}>
-            <ExperienceBlock id={id} index={i + 1} block={e[id]} />
+      <Screen>
+        <main>
+          <ExperiencesIntro content={e} />
+          {BLOCKS.map((id, i) => (
+            <Gate key={id} shown={sectionShown(v, `experiences.${id}`, preview)}>
+              <ExperienceBlock id={id} index={i + 1} block={e[id]} />
+            </Gate>
+          ))}
+          <Gate shown={sectionShown(v, "experiences.cta", preview)}>
+            <ExperiencesCta cta={e.cta} />
           </Gate>
-        ))}
-        <Gate shown={sectionShown(v, "experiences.cta", preview)}>
-          <ExperiencesCta cta={e.cta} />
-        </Gate>
-      </main>
-      <Footer founders={c.founders} nav={nav} />
+        </main>
+        <Footer founders={c.founders} nav={nav} />
+      </Screen>
     </>
   );
 }

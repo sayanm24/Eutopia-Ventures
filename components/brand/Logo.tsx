@@ -86,8 +86,9 @@ export function LogoMark({ className, title = "EUTOPIA VENTURES", sheen = true }
 /** Monogram + "EUTOPIA" + wide-spaced "VENTURES", stacked (as in the brand mockup). */
 export function LogoLockup({ className }: { className?: string }) {
   return (
-    <div className={`group inline-flex flex-col items-center ${className ?? ""}`}>
-      <LogoMark className="w-[58%]" />
+    // Sized by font-size: the box is as wide as "EUTOPIA", so nothing spills past it and VENTURES centres under it.
+    <div className={`group inline-flex w-max flex-col items-center ${className ?? ""}`}>
+      <LogoMark className="w-[5.4em]" />
       <span className="text-foil foil-drift mt-[8%] font-display text-[1.9em] font-semibold leading-none tracking-[0.02em]">
         EUTOPIA
       </span>

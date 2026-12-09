@@ -6,7 +6,7 @@ import type { ExperiencesContent, TitleBody } from "@/lib/content-schema";
 
 export function ExperiencesIntro({ content }: { content: Pick<ExperiencesContent, "eyebrow" | "headline" | "intro"> }) {
   return (
-    <section id="home" aria-labelledby="experiences-title" className="relative overflow-hidden px-4 pt-36 pb-12 sm:px-6 sm:pt-48 lg:pt-28">
+    <section id="home" aria-labelledby="experiences-title" className="relative overflow-hidden px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:pt-28">
       <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[50rem] -translate-x-1/2 rounded-full bg-[#6B1E3A]/30 blur-3xl" />
       <div className="relative mx-auto max-w-[1240px]">
         <p className="eyebrow">
@@ -27,7 +27,7 @@ export function ExperiencesIntro({ content }: { content: Pick<ExperiencesContent
 export function ExperienceBlock({ id, index, block }: { id: "screenings" | "meetups" | "merch"; index: number; block: TitleBody }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="px-4 pt-6 sm:px-6">
-      <div className="hairline mx-auto grid max-w-[1240px] gap-6 rounded-[2rem] bg-surface p-8 sm:grid-cols-[auto_1fr] sm:gap-12 sm:p-12">
+      <div className="hairline mx-auto grid max-w-[1240px] gap-6 rounded-[2rem] tile p-8 sm:grid-cols-[auto_1fr] sm:gap-12 sm:p-12">
         <span aria-hidden className="text-foil font-mono text-sm tracking-[0.2em]">
           {String(index).padStart(2, "0")}
         </span>

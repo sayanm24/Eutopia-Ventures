@@ -33,7 +33,7 @@ export function WhyUs({ heading = sectionHeadings.whyUs, items = defaultItems }:
         <ol className="grid gap-4 sm:grid-cols-2">
           {items.map((item, i) => (
             <Reveal as="li" key={`${i}-${item.title}`} delay={i * 0.08}>
-              <div className="hairline group h-full rounded-[1.5rem] bg-surface p-7 transition-colors duration-500 hover:bg-surface-2 sm:p-8">
+              <div className="hairline group h-full rounded-[1.5rem] tile p-7 transition-colors duration-500 hover:bg-white/[0.06] sm:p-8">
                 <div className="flex items-center justify-between">
                   <span className="flex size-12 items-center justify-center rounded-full border border-line text-gold-light transition-colors duration-500 group-hover:border-gold/60">
                     <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" aria-hidden>

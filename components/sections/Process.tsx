@@ -74,13 +74,13 @@ export function Process({ heading = sectionHeadings.process, processTracks = def
           role="tabpanel"
           id={`${uid}-panel`}
           aria-labelledby={`${uid}-tab-${track.id}`}
-          className="hairline mt-6 overflow-hidden rounded-[2rem] bg-surface"
+          className="hairline mt-6 overflow-hidden rounded-[2rem] bg-tile-solid"
         >
           {/* Gantt */}
           <div className="overflow-x-auto">
             <div className="min-w-[640px] p-5 sm:p-8">
               <div className="grid grid-cols-[150px_1fr] gap-x-4 sm:grid-cols-[190px_1fr]">
-                <span className="eyebrow sticky left-0 z-10 -ml-5 self-end bg-surface pl-5 sm:-ml-8 sm:pl-8">Step</span>
+                <span className="eyebrow sticky left-0 z-10 -ml-5 self-end bg-tile-solid pl-5 sm:-ml-8 sm:pl-8">Step</span>
                 <div className="grid" style={{ gridTemplateColumns: `repeat(${track.weeks}, minmax(0,1fr))` }}>
                   {weeks.map((w) => (
                     <span key={w} className="eyebrow border-l border-line pb-3 pl-2">
@@ -99,7 +99,7 @@ export function Process({ heading = sectionHeadings.process, processTracks = def
                         type="button"
                         onClick={() => setStepIdx(i)}
                         aria-pressed={active}
-                        className={`sticky left-0 z-10 -ml-5 self-stretch bg-surface py-3 pl-5 pr-2 text-left text-sm leading-snug transition-colors sm:-ml-8 sm:pl-8 focus-visible:outline-2 focus-visible:outline-gold ${
+                        className={`sticky left-0 z-10 -ml-5 self-stretch bg-tile-solid py-3 pl-5 pr-2 text-left text-sm leading-snug transition-colors sm:-ml-8 sm:pl-8 focus-visible:outline-2 focus-visible:outline-gold ${
                           active ? "text-gold-light" : "text-cream/80 hover:text-cream"
                         }`}
                       >

@@ -11,7 +11,7 @@ export function Hero({ hero = defaultHero, works, card }: { hero?: { eyebrow: st
   const tail = words.slice(-2).join(" ");
 
   return (
-    <section id="home" className="relative px-4 pt-28 sm:px-6 sm:pt-32 lg:pt-20">
+    <section id="home" className="relative px-4 pt-12 sm:px-6 sm:pt-16 lg:pt-20">
       <div className="mx-auto max-w-[1240px]">
         <div className={card ? "xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-center xl:gap-x-10" : undefined}>
         <div className={card ? "@container xl:col-start-1 xl:row-start-1" : undefined}>

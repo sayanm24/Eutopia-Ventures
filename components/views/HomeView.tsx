@@ -1,4 +1,5 @@
 import { Announcement } from "@/components/announce/Announcement";
+import { Screen } from "@/components/layout/Screen";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { AskAi } from "@/components/sections/AskAi";
 import { Contact, Footer } from "@/components/sections/Contact";
@@ -37,39 +38,41 @@ export async function HomeView({ preview }: { preview: boolean }) {
     <>
       <Announcement a={c.announcement} email={site.email} />
       <Sidebar nav={nav} status={status} />
-      <main className="beside-rail">
-        <Hero hero={c.hero} works={works} card={card} />
-        <Gate shown={s("home.experiencesSpotlight")}>
-          <ExperiencesSpotlight spotlight={c.experiences.spotlight} />
-        </Gate>
-        <Gate shown={s("home.studioCard")}>
-          <StudioCard studioCard={c.studioCard} />
-        </Gate>
-        {works.length > 0 && (
-          <Gate shown={s("home.works")}>
-            <Works works={works} heading={c.sections.works} />
+      <Screen>
+        <main>
+          <Hero hero={c.hero} works={works} card={card} />
+          <Gate shown={s("home.experiencesSpotlight")}>
+            <ExperiencesSpotlight spotlight={c.experiences.spotlight} />
           </Gate>
-        )}
-        <Gate shown={s("home.trailer")}>
-          <Trailer heading={c.sections.trailer} />
-        </Gate>
-        <Gate shown={s("home.whyUs")}>
-          <WhyUs heading={c.sections.whyUs} items={c.whyUs} />
-        </Gate>
-        <Gate shown={s("home.founders")}>
-          <Founders founders={c.founders} heading={c.sections.founders} />
-        </Gate>
-        <Gate shown={s("home.faq")}>
-          <Faq faq={c.faq} heading={c.sections.faq} />
-        </Gate>
-        <Gate shown={s("home.askAi")}>
-          <AskAi />
-        </Gate>
-        <Gate shown={s("home.contact")}>
-          <Contact cta={c.cta} status={status} />
-        </Gate>
-      </main>
-      <Footer founders={c.founders} nav={nav} />
+          <Gate shown={s("home.studioCard")}>
+            <StudioCard studioCard={c.studioCard} />
+          </Gate>
+          {works.length > 0 && (
+            <Gate shown={s("home.works")}>
+              <Works works={works} heading={c.sections.works} />
+            </Gate>
+          )}
+          <Gate shown={s("home.trailer")}>
+            <Trailer heading={c.sections.trailer} />
+          </Gate>
+          <Gate shown={s("home.whyUs")}>
+            <WhyUs heading={c.sections.whyUs} items={c.whyUs} />
+          </Gate>
+          <Gate shown={s("home.founders")}>
+            <Founders founders={c.founders} heading={c.sections.founders} />
+          </Gate>
+          <Gate shown={s("home.faq")}>
+            <Faq faq={c.faq} heading={c.sections.faq} />
+          </Gate>
+          <Gate shown={s("home.askAi")}>
+            <AskAi />
+          </Gate>
+          <Gate shown={s("home.contact")}>
+            <Contact cta={c.cta} status={status} />
+          </Gate>
+        </main>
+        <Footer founders={c.founders} nav={nav} />
+      </Screen>
     </>
   );
 }
