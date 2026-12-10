@@ -63,7 +63,6 @@ export function Founders({ founders = defaultFounders, heading = sectionHeadings
                     </span>
                   )}
                   <div className="flex min-w-0 flex-col items-end gap-3">
-                    <span className="eyebrow">{f.role}</span>
                     {f.socials.some((s) => socialIcon(s.href)) && (
                       <ul className="flex gap-1 md:hidden" aria-label={`${f.firstName}'s profiles`}>
                         {f.socials.filter((s) => socialIcon(s.href)).map((s) => (
