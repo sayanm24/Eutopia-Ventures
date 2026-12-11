@@ -2,7 +2,7 @@ import { Announcement } from "@/components/announce/Announcement";
 import { Screen } from "@/components/layout/Screen";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Footer } from "@/components/sections/Contact";
-import { ExperienceBlock, ExperiencesCta, ExperiencesIntro } from "@/components/sections/Experiences";
+import { ExperienceBlock, ExperiencesCta, ExperiencesIntro, ExperiencesShowcase } from "@/components/sections/Experiences";
 import { Gate, HiddenPageNotice, statusFor } from "@/components/views/gate";
 import { nav as siteNav, site } from "@/content/site";
 import { applyNavLabels } from "@/lib/content-schema";
@@ -33,6 +33,7 @@ export async function ExperiencesView({ preview }: { preview: boolean }) {
               <ExperienceBlock id={id} index={i + 1} block={e[id]} />
             </Gate>
           ))}
+          <ExperiencesShowcase />
           <Gate shown={sectionShown(v, "experiences.cta", preview)}>
             <ExperiencesCta cta={e.cta} />
           </Gate>

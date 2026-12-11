@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { LetsTalkButton } from "@/components/ui/Buttons";
 import { site } from "@/content/site";
 import type { ExperiencesContent, TitleBody } from "@/lib/content-schema";
@@ -7,7 +8,10 @@ import type { ExperiencesContent, TitleBody } from "@/lib/content-schema";
 export function ExperiencesIntro({ content }: { content: Pick<ExperiencesContent, "eyebrow" | "headline" | "intro"> }) {
   return (
     <section id="home" aria-labelledby="experiences-title" className="relative overflow-hidden px-4 pt-16 pb-12 sm:px-6 sm:pt-20 lg:pt-28">
-      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 size-[50rem] -translate-x-1/2 rounded-full bg-[#6B1E3A]/30 blur-3xl" />
+      {/* The glow is taller than the section: fade it out above the bottom edge, or overflow-hidden cuts it in a hard line */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_45%,transparent)]">
+        <div className="absolute -top-40 left-1/2 size-[50rem] -translate-x-1/2 rounded-full bg-[#6B1E3A]/30 blur-3xl" />
+      </div>
       <div className="relative mx-auto max-w-[1240px]">
         <p className="eyebrow">
           <span className="text-gold">✦</span> {content.eyebrow}
@@ -38,6 +42,24 @@ export function ExperienceBlock({ id, index, block }: { id: "screenings" | "meet
           <p className="mt-4 max-w-2xl leading-relaxed text-muted">{block.body}</p>
         </div>
       </div>
+    </section>
+  );
+}
+
+/** Photo of the in-theatre merch showcase setup, after the three experience cards. */
+export function ExperiencesShowcase() {
+  return (
+    <section id="showcase" aria-label="In-theatre merch showcase" className="px-4 pt-6 sm:px-6">
+      <figure className="hairline mx-auto max-w-[1240px] overflow-hidden rounded-[2rem] tile">
+        <Image
+          src="/media/experiences/merch-showcase.jpg"
+          alt="EUTOPIA Experiences merch table in a cinema lobby: lit rack of printed tees, boxed action figures, keychains and QR order stands beside an EUTOPIA Experiences banner"
+          width={2400}
+          height={1438}
+          sizes="(min-width: 1290px) 1240px, calc(100vw - 2rem)"
+          className="h-auto w-full"
+        />
+      </figure>
     </section>
   );
 }

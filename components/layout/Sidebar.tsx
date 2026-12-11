@@ -9,6 +9,7 @@ import { useBooking } from "@/components/booking/BookingContext";
 import { LetsTalkButton } from "@/components/ui/Buttons";
 import { HiddenTag } from "@/components/ui/HiddenTag";
 import { site, type NavIcon, type NavItem } from "@/content/site";
+import { sideDent } from "./edge";
 
 const RAIL = 72; // collapsed width (px)
 const FULL = 300; // widest point of the open panel (px)
@@ -53,11 +54,15 @@ const Icon = ({ d, className = "size-[1.15rem]" }: { d: string; className?: stri
 );
 
 /** Glass outline: rounded left side, straight right edge; a negative `amp` dents it inward at the pointer's height. */
+function dentAt(h: number, fy: number) {
+  const s = h * 0.17; // half-height of the bump
+  return { s, cy: Math.max(R + s, Math.min(h - R - s, h * fy)) };
+}
+
 function outline(p: number, h: number, amp: number, fy: number) {
   const W = RAIL + (FULL - RAIL) * p;
   const i = 0.75; // keeps the 1.5px stroke inside the box
-  const s = h * 0.17; // half-height of the bump
-  const cy = Math.max(R + s, Math.min(h - R - s, h * fy));
+  const { s, cy } = dentAt(h, fy);
   const x = W - i;
   return (
     `M${R} ${i}H${W - R}Q${x} ${i} ${x} ${R}V${cy - s}` +
@@ -118,12 +123,31 @@ export function Sidebar({ nav, status }: { nav: NavItem[]; status: string | null
   const fy = useSpring(fyTarget, { stiffness: 120, damping: 16, mass: 1 });
   const ampTarget = useMotionValue(0); // dent strength, 0..1
   const amp = useSpring(ampTarget, { stiffness: 210, damping: 11, mass: 1 });
-  const d = useTransform(() => {
+  const depthOf = () => {
     const max = DENT_RAIL + (DENT_OPEN - DENT_RAIL) * Math.max(0, Math.min(1, p.get()));
     const depth = amp.get() * max + Math.min(12, Math.abs(v.get()) * 6);
-    // Inward only and never past the buttons. Clip and rim both draw this one path, so they cannot part.
-    return outline(p.get(), h || 800, -Math.max(0, Math.min(max, depth)), fy.get());
-  });
+    return Math.max(0, Math.min(max, depth)); // inward only and never past the buttons
+  };
+  // Clip and rim both draw this one path, so they cannot part.
+  const d = useTransform(() => outline(p.get(), h || 800, -depthOf(), fy.get()));
+
+  // Share the dent with the main screen, whose left edge bulges into it (components/layout/ScreenEdge.tsx).
+  useEffect(() => {
+    const push = () => {
+      const top = panel.current?.getBoundingClientRect().top ?? 0;
+      const g = dentAt(h || 800, fy.get());
+      sideDent.y.set(top + g.cy);
+      sideDent.s.set(g.s);
+      sideDent.depth.set(depthOf());
+    };
+    push();
+    const offs = [p, v, amp, fy].map((m) => m.on("change", push));
+    return () => {
+      offs.forEach((off) => off());
+      sideDent.depth.set(0);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- motion values are stable; only h changes the geometry
+  }, [h]);
   const lastMove = useRef<{ y: number; t: number } | null>(null);
   const rest = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(rest.current), []);

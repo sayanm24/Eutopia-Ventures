@@ -16,16 +16,18 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 - `scripts/*.mjs` · `tests/*.test.ts`
 
 ## Status
-- [x] Milestone 1 (2026-12-07): all sections, Firebase, booking UI + API, admin panel, maintenance.
-- [x] 2026-12-08 (all uncommitted): hardening pass; founder QR codes with brand logos (`components/ui/QrCode.tsx`); Nexa Serif display font; Firestore settings() fix. Every fix goes in `BUG_LOG.md` (local, git-excluded).
-- [x] Restructure: `/` hub, `/studio`, `/experiences` (text editable in admin Content). `/admin/visibility` switches (`settings/visibility`, tag `site-visibility`, defaults in content/site.ts). Admins rewritten by proxy to `/preview/*` (no-store, 404 for visitors), hidden parts tagged. Saved `settings/content` overrides can mask new defaults.
-- [x] Sidebar (`components/layout/Sidebar.tsx`, one `nav` in content/site.ts, Join under Studio): rail opens on hover (click pins), straight edge at rest, bulge follows the mouse, open panel pushes `.beside-rail` content (`html[data-side-open]`). Join form → `POST /api/join` → Firestore `joinRequests`. 3D flip business card (`components/ui/BusinessCard.tsx`, phones as Morse in `cardMorse`) sits in the hero (switch `home.cardShowcase`).
-- Out of scope by user decision: domain change, hero video, founder bios, SeatSight/Navina.
-- [x] 2026-12-09 (uncommitted): email via Gmail SMTP or Resend; resend-confirmation + cancel/reject; all site writing editable in admin Content (sections, whyUs, process, join, studioCard, nav labels, founder role); Debanjan Instagram removed; "Cinema Fan Expo" nav / "In theatre merch showcase".
-- [x] 2026-12-09: Join moved to /studio (studio.join); announcement (`announcement` in content schema, mode off|popup|banner, components/announce/*); card swipe-flip; card back = original layout with QrGold; smaller hero headline.
-- [x] 2026-12-09 (uncommitted): pop-up also on /studio + /experiences; founder links get name + QR/Word choice (`Social.show`); footer Udyam line (`site.udyam` UDYAM-WB-10-0236751) above the © bar.
-- [x] Glass screen: fixed photo backdrop + matte-black glass pane (`layout/Screen.tsx`; `.screen`, `tile` in globals.css).
-- [x] 2026-12-10 (uncommitted): sidebar scroll-spy for hub cards, inward liquid-glass edge, click no longer closes on desktop; work cards take real images (`Work.image`, fit cover|contain; SkyHaze contain); founder names off hero video, role eyebrow off founder cards; mobile fixes (studio glow, email indent, LogoLockup sized by font-size).
+- Work from 2026-12-08 on is uncommitted (check git status).
+- [x] M1 (12-07): all sections, Firebase, booking UI/API, admin panel, maintenance.
+- [x] 12-08: hardening; founder QR codes with brand logos (`components/ui/QrCode.tsx`); Nexa Serif display font; Firestore settings() fix. Fixes logged in `BUG_LOG.md` (local).
+- [x] Restructure: `/` hub, `/studio`, `/experiences` (text editable in admin Content). `/admin/visibility` switches (`settings/visibility`, tag `site-visibility`). Admins proxied to `/preview/*` (no-store; 404 for visitors). Saved `settings/content` overrides can mask new defaults.
+- [x] Sidebar (`components/layout/Sidebar.tsx`): hover opens, click pins, bulge follows mouse, `.beside-rail` pushes content. Join → `POST /api/join` → `joinRequests`. Flip business card (`components/ui/BusinessCard.tsx`) in hero (`home.cardShowcase`).
+- Out of scope (user decision): domain change, hero video, founder bios, SeatSight/Navina.
+- [x] 12-09: email via Gmail SMTP or Resend; resend-confirmation + cancel/reject; site writing editable in admin Content; Debanjan Instagram removed; nav "Cinema Fan Expo" / "In theatre merch showcase".
+- [x] 12-09: Join moved to /studio; announcement popup/banner (`components/announce/*`, also /studio + /experiences); card swipe-flip; smaller hero headline; founder links with name + QR/Word (`Social.show`); Udyam line (`site.udyam`) above © bar.
+- [x] Glass screen: fixed photo backdrop + matte-black pane (`layout/Screen.tsx`, `.screen`, `tile`).
+- [x] 12-10: sidebar scroll-spy; inward liquid-glass edge; work cards use real images (`Work.image`, cover|contain); founder names off hero video; mobile fixes.
+- [x] 12-11: /experiences merch photo after 3 cards (`ExperiencesShowcase`, public/media/experiences/merch-showcase.jpg; AI-looking with Marvel branding: flagged to user). Desktop pane glass = one sticky layer (`layout/PaneGlass.tsx`, `.pane-glass-stack`, water edge `.pane-water`, frost `.pane-blur-1..4`) bulging into sidebar dent (`layout/edge.ts`); phones keep `.screen` layers.
+- 2026-12-11: main pane glass lighter blur, liquid rim, mouse-following shine (PaneGlass.tsx, globals.css).
 
 ## Next steps
 Set NEXT_PUBLIC_SITE_URL before deploy (the card QR points to it). Waiting on the founders: create Firestore (asia-south1) + publish rules/index, enable Google sign-in, add RESEND_API_KEY (+ domain / EMAIL_FROM), click-test Ask-AI links, fill TODOs in content/site.ts (Fandom Fest one-liner + tags, years, Chat name, bios, photos, pricing FAQ), set real hours in /admin, real Lighthouse run. Then: Google Calendar integration (lib/calendar.ts stub), deploy to Vercel.
@@ -38,7 +40,7 @@ Set NEXT_PUBLIC_SITE_URL before deploy (the card QR points to it). Waiting on th
 - Commits as Sayan only (repo-local identity), no co-author lines. Don't push.
 - Backend Firebase (user's choice); "RLS" = Firestore rules; API on Vercel, no Blaze.
 - Content facts: email team.eutopiaventures@gmail.com; no domain yet; SkyHaze live 2026; Fandom Fest + Chat in development, Portfolio Maker planning. Sayan: linkedin/in/sayanm24, github/sayanm24, instagram/sayanm.24. Debanjan: github/debanjannnn05, instagram/proudly_nthdimensional.
-- Next 16.5: `cacheComponents` on (dynamic data needs Suspense/`connection()`); prerender rejects `new Date()` in render → read clocks in effects. Read `node_modules/next/dist/docs/` before new APIs.
+- Next 16.5: `cacheComponents` on (dynamic data needs Suspense/`connection()`); prerender rejects `new Date()` in render (read clocks in effects). Read `node_modules/next/dist/docs/` before new APIs.
 - Tailwind 4: tokens in `app/globals.css` `@theme`; custom utilities text-foil, sheen, hairline, eyebrow.
 - Fontshare FFL: self-host OK, not inside Portfolio Maker. Own fonts, colours, copy (cosmos.studio = structure only).
 - Display font Nexa Serif = TRIAL build (`app/fonts/NexaSerif-*.woff2`): buy a web licence and swap before deploy.

@@ -328,23 +328,39 @@ body::before {
     padding-left: calc(300px + 2.5rem);
   }
 }
-.screen {
-  position: relative;
-  isolation: isolate;
-  border-radius: 1.75rem;
-  /* Gloss is pinned to the viewport (background-attachment: fixed), so the reflection stays put
-     while the page scrolls under it, like light on a real pane. Phones ignore fixed: it scrolls. */
+/* Gloss is pinned to the viewport (background-attachment: fixed), so the reflection stays put
+   while the page scrolls under it, like light on a real pane. Phones ignore fixed: it scrolls.
+   Desktop draws the glass as one sticky layer instead (.pane-glass, components/layout/PaneGlass.tsx),
+   so it can bulge into the sidebar's dent as the same piece of glass. Phones keep .screen's own layers. */
+.screen,
+.pane-glass-fill {
   background:
     linear-gradient(112deg, transparent 0 14%, rgb(255 255 255 / 0.055) 19%, rgb(255 255 255 / 0.018) 25%, transparent 31%) fixed,
     linear-gradient(112deg, transparent 0 33%, rgb(255 255 255 / 0.025) 36%, transparent 40%) fixed,
     radial-gradient(70% 45% at 12% -5%, rgb(255 246 222 / 0.1), transparent 70%) fixed,
     radial-gradient(50% 40% at 100% 105%, rgb(212 169 79 / 0.07), transparent 70%) fixed,
-    rgb(7 7 8 / 0.4);
+    linear-gradient(0deg, rgb(212 169 79 / 0.06), transparent 12%) fixed, /* caustic glow along the bottom edge */
+    rgb(7 7 8 / 0.45);
+}
+.screen {
+  position: relative;
+  isolation: isolate;
+  border-radius: 1.75rem;
+  /* phones: the card's warm light band, static (desktop animates it in PaneGlass) */
+  background:
+    linear-gradient(110deg, transparent 38%, rgb(255 244 214 / 0.09) 50%, transparent 62%),
+    linear-gradient(112deg, transparent 0 14%, rgb(255 255 255 / 0.055) 19%, rgb(255 255 255 / 0.018) 25%, transparent 31%) fixed,
+    linear-gradient(112deg, transparent 0 33%, rgb(255 255 255 / 0.025) 36%, transparent 40%) fixed,
+    radial-gradient(70% 45% at 12% -5%, rgb(255 246 222 / 0.12), transparent 70%) fixed,
+    radial-gradient(50% 40% at 100% 105%, rgb(212 169 79 / 0.07), transparent 70%) fixed,
+    linear-gradient(0deg, rgb(212 169 79 / 0.06), transparent 12%),
+    rgb(7 7 8 / 0.45);
   box-shadow:
-    inset 1px 1px 0 rgb(255 250 235 / 0.22),
-    inset -1px 0 0 rgb(255 255 255 / 0.07),
-    inset 0 -1px 0 rgb(255 255 255 / 0.05),
-    inset 0 24px 40px -30px rgb(255 244 214 / 0.18),
+    inset 1px 1px 0 rgb(255 250 235 / 0.38),
+    inset -1px 0 0 rgb(255 255 255 / 0.08),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    inset 0 14px 18px -12px rgb(255 244 214 / 0.2),
+    inset 0 -10px 18px -12px rgb(212 169 79 / 0.14),
     0 40px 90px -40px rgb(0 0 0 / 0.95);
 }
 /* The blur sits on its own layer, so the pane never becomes the containing block for fixed children. */
@@ -354,19 +370,115 @@ body::before {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  -webkit-backdrop-filter: blur(20px) saturate(165%) brightness(0.95);
-  backdrop-filter: blur(20px) saturate(165%) brightness(0.95);
 }
-/* Matte: fine grain on the pane only */
-.screen::after {
+.screen::before,
+.pane-glass {
+  -webkit-backdrop-filter: blur(7px) saturate(185%) brightness(0.95);
+  backdrop-filter: blur(7px) saturate(185%) brightness(0.95);
+}
+/* Matte: fine grain on the pane */
+.screen::after,
+.pane-glass-fill::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  opacity: 0.06;
+  opacity: 0.02; /* liquid, not matte: barely any grain */
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+}
+/* Desktop: the one-piece glass. .screen keeps only its drop shadow and holds the content.
+   .screen::before blurs the photo with the tint already under it. .pane-glass is clipped, so nothing can sit
+   under its blur; it blurs the bare photo and lays the tint on top through the same saturate + brightness.
+   Blur, saturate and brightness are linear, so both give the same colour. */
+.pane-glass-stack {
+  position: sticky;
+}
+/* Water along the pane's edges (PaneGlass.tsx): a viewport-pinned copy of the backdrop photo, bent by the SVG
+   filter #pane-water and toned like the glass (saturate + brightness). Its mask is a band, strongest at the edge,
+   fading inward; the blur layer (.pane-glass-stack .pane-glass) takes the inverse mask, so the middle stays calm.
+   --pane-w is W in PaneGlass.tsx (room left of the pane for the bulge): the left band starts there. */
+.pane-water,
+.pane-blur {
+  --pane-w: 40px; /* W in PaneGlass.tsx: room left of the pane for the bulge */
+  --bh: 110px; /* water band, left and right (BH in PaneGlass.tsx) */
+  --bv: 72px; /* water band, top and bottom (BV): under OVER (80px), so it stays off screen mid-scroll */
+}
+.pane-water-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* the same edge darkening as the real backdrop (.screen-backdrop::after) */
+.pane-water-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 35%, rgb(5 5 6 / 0.55)),
+    rgb(5 5 6 / 0.12);
+}
+/* the water runs a few px under the first blur step, so there is never a gap */
+.pane-water {
+  filter: url(#pane-water) saturate(185%) brightness(0.95);
+  --k: 0.7;
+  --edge-h: calc(var(--bh) * var(--k) + 4px);
+  --edge-v: calc(var(--bv) * var(--k) + 4px);
+  -webkit-mask-image:
+    linear-gradient(to right, #000 calc(var(--pane-w) + var(--edge-h)), transparent 0),
+    linear-gradient(to left, #000 var(--edge-h), transparent 0),
+    linear-gradient(to bottom, #000 var(--edge-v), transparent 0),
+    linear-gradient(to top, #000 var(--edge-v), transparent 0);
+  mask-image:
+    linear-gradient(to right, #000 calc(var(--pane-w) + var(--edge-h)), transparent 0),
+    linear-gradient(to left, #000 var(--edge-h), transparent 0),
+    linear-gradient(to bottom, #000 var(--edge-v), transparent 0),
+    linear-gradient(to top, #000 var(--edge-v), transparent 0);
+}
+/* The frost, in four steps from the water to the middle (Chromium ignores mask-image on backdrop-filter, but
+   honours clip-path). Each step blurs what the one before left, so the middle adds up to the pane's
+   blur(7px): sqrt(2² + 3² + 4² + 4.5²) ≈ 7. Saturate + brightness only once, on the first. */
+.pane-blur {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--bv) * var(--k)) calc(var(--bh) * var(--k)) calc(var(--bv) * var(--k)) calc(var(--pane-w) + var(--bh) * var(--k))
+    round 22px
+  );
+}
+.pane-blur-1 {
+  --k: 0.7;
+  -webkit-backdrop-filter: blur(2px) saturate(185%) brightness(0.95);
+  backdrop-filter: blur(2px) saturate(185%) brightness(0.95);
+}
+.pane-blur-2 {
+  --k: 0.8;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.pane-blur-3 {
+  --k: 0.9;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.pane-blur-4 {
+  --k: 1;
+  -webkit-backdrop-filter: blur(4.5px);
+  backdrop-filter: blur(4.5px);
+}
+.pane-glass-fill {
+  filter: saturate(185%) brightness(0.95); /* keep in step with the backdrop-filter above */
+}
+@media (min-width: 1024px) {
+  .screen {
+    background: none;
+    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.95);
+  }
+  .screen::before,
+  .screen::after {
+    content: none;
+  }
 }
 
 /* Same tile, but opaque: for cards that stack on top of each other while scrolling (Works) */
