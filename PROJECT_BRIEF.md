@@ -21,19 +21,20 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 - [x] 12-08: hardening; founder QR codes with brand logos (`components/ui/QrCode.tsx`); Nexa Serif display font; Firestore settings() fix. Fixes logged in `BUG_LOG.md` (local).
 - [x] Restructure: `/` hub, `/studio`, `/experiences` (text editable in admin Content). `/admin/visibility` switches (`settings/visibility`, tag `site-visibility`). Admins proxied to `/preview/*` (no-store; 404 for visitors). Saved `settings/content` overrides can mask new defaults.
 - [x] Sidebar (`components/layout/Sidebar.tsx`): hover opens, click pins, bulge follows mouse, `.beside-rail` pushes content. Join → `POST /api/join` → `joinRequests`. Flip business card (`components/ui/BusinessCard.tsx`) in hero (`home.cardShowcase`).
-- Out of scope (user decision): domain change, hero video, founder bios, SeatSight/Navina.
+- Out of scope (user decision): domain change, founder bios, SeatSight/Navina.
 - [x] 12-09: email via Gmail SMTP or Resend; resend-confirmation + cancel/reject; site writing editable in admin Content; Debanjan Instagram removed; nav "Cinema Fan Expo" / "In theatre merch showcase".
 - [x] 12-09: Join moved to /studio; announcement popup/banner (`components/announce/*`, also /studio + /experiences); card swipe-flip; smaller hero headline; founder links with name + QR/Word (`Social.show`); Udyam line (`site.udyam`) above © bar.
 - [x] Glass screen: fixed photo backdrop + matte-black pane (`layout/Screen.tsx`, `.screen`, `tile`).
 - [x] 12-10: sidebar scroll-spy; inward liquid-glass edge; work cards use real images (`Work.image`, cover|contain); founder names off hero video; mobile fixes.
 - [x] 12-11: /experiences merch photo after 3 cards (`ExperiencesShowcase`, public/media/experiences/merch-showcase.jpg; AI-looking with Marvel branding: flagged to user). Desktop pane glass = one sticky layer (`layout/PaneGlass.tsx`, `.pane-glass-stack`, water edge `.pane-water`, frost `.pane-blur-1..4`) bulging into sidebar dent (`layout/edge.ts`); phones keep `.screen` layers.
+- [x] 12-18: hero video → rainy-night version (3 chapters: SkyHaze 0 s, Experiences 10.5 s, Portfolio 21 s; Chat chapter dropped). Timings = `start` in `studioStory`.
 - 2026-12-11: main pane glass lighter blur, liquid rim, mouse-following shine (PaneGlass.tsx, globals.css).
 
 ## Next steps
 Set NEXT_PUBLIC_SITE_URL before deploy (the card QR points to it). Waiting on the founders: create Firestore (asia-south1) + publish rules/index, enable Google sign-in, add RESEND_API_KEY (+ domain / EMAIL_FROM), click-test Ask-AI links, fill TODOs in content/site.ts (Fandom Fest one-liner + tags, years, Chat name, bios, photos, pricing FAQ), set real hours in /admin, real Lighthouse run. Then: Google Calendar integration (lib/calendar.ts stub), deploy to Vercel.
 
 ## Gotchas
-- Hero loop 32 s = 4 × 8 s chapters, baked in. Source `scripts/studio-scene/` (Blender bpy).
+- Hero loop 32 s, 3 chapters (starts in `studioStory`). Source = Sayan's `Eutopia-Rainy-Night-Wide.mp4` (2560×1536) → studio.mp4/webm 1920×1152, studio-sm 1120×672, poster = frame 0. Old Blender source `scripts/studio-scene/` no longer matches.
 - No clean logo file → EU monogram redrawn as SVG (`Downloads/FINAL_LOGO.png` is unrelated).
 - Trailer = SkyHaze (`Downloads/EUTOPIA trailer v4.mp4`); ffmpeg via `ffmpeg-static`.
 - No fake content: no ratings/reviews/stats/awards; unknown facts stay null/TODO in `content/site.ts`.

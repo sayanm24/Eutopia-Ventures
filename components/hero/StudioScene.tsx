@@ -9,10 +9,11 @@ import type { ShownWork } from "@/lib/visibility-schema";
 import "./hero-scene.css";
 
 /**
- * The studio is a path-traced 3D loop (32 s = 4 chapters x 8 s, seamless).
+ * The studio is a rainy-night loop (32 s, 3 chapters; starts in `studioStory`).
  * The timeline below is live HTML, synced to the video clock.
  */
-const CHAPTER = 8;
+const LOOP = 32;
+const endOf = (i: number) => studioStory[i + 1]?.start ?? LOOP;
 const POSTER = "/media/studio-poster.jpg";
 
 export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
@@ -37,8 +38,10 @@ export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
   const paint = useCallback(() => {
     const v = video.current;
     if (!v) return;
-    const i = Math.min(studioStory.length - 1, Math.floor(v.currentTime / CHAPTER));
-    const p = (v.currentTime - i * CHAPTER) / CHAPTER;
+    const t = v.currentTime;
+    const n = studioStory.findLastIndex((c) => t >= c.start);
+    const i = Math.max(0, n);
+    const p = Math.min(1, (t - studioStory[i].start) / (endOf(i) - studioStory[i].start));
     bars.current.forEach((b, k) => {
       if (b) b.style.transform = `scaleX(${k < i ? 1 : k === i ? p : 0})`;
     });
@@ -85,7 +88,7 @@ export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
     const v = video.current;
     if (!v) return;
     // When nothing is moving, land on the finished product instead of the title card.
-    v.currentTime = i * CHAPTER + (v.paused ? 6 : 0.02);
+    v.currentTime = v.paused ? endOf(i) - 1.5 : studioStory[i].start + 0.02;
   }
 
   function onMove(e: React.PointerEvent) {
@@ -111,7 +114,7 @@ export function StudioScene({ works = defaultWorks }: { works?: ShownWork[] }) {
         <motion.div style={{ x, y }} className="absolute -inset-[10px]">
           <Image
             src={POSTER}
-            alt="Night studio in Kolkata. Sayan, in a green hoodie and headphones, codes at a PC with a wide monitor. Debanjan, in a rust-red sweater, runs sales and users on a laptop beside him. The EUTOPIA VENTURES logo glows on the wall."
+            alt="Rainy night studio in Kolkata. Sayan, in a green hoodie, codes at a PC with a wide monitor. Debanjan, in a rust-red sweater, runs sales and users on a laptop beside him. The EUTOPIA VENTURES logo glows on the wall."
             fill
             preload
             sizes="(min-width: 1280px) 1240px, 100vw"

@@ -223,12 +223,11 @@ export const statusLabel: Record<WorkStatus, string> = {
   planning: "Planning",
 };
 
-/** Chapters of the hero studio loop, in order (8 s each). Status comes from `works`. */
+/** Chapters of the hero studio loop, in order. `start` = second the chapter begins in the 32 s video. Status comes from `works`. */
 export const studioStory = [
-  { workId: "skyhaze", name: "SkyHaze", build: "Building SkyHaze", business: "Planning the launch" },
-  { workId: "fandom-fest", name: "EUTOPIA Experiences", build: "Building EUTOPIA Experiences", business: "Talking to partners" },
-  { workId: "eutopia-chat", name: "EUTOPIA Chat", build: "Building EUTOPIA Chat", business: "Listening to users" },
-  { workId: "portfolio-maker", name: "EUTOPIA Portfolio", build: "Prototyping Portfolio", business: "Handling sales" },
+  { workId: "skyhaze", name: "SkyHaze", build: "Building SkyHaze", business: "Tracking sales and users", start: 0 },
+  { workId: "fandom-fest", name: "EUTOPIA Experiences", build: "Building EUTOPIA Experiences", business: "Emailing a partner about a SkyHaze demo", start: 10.5 },
+  { workId: "portfolio-maker", name: "EUTOPIA Portfolio", build: "Prototyping Portfolio", business: "Inviting creators to Anime Fandom", start: 21 },
 ] as const;
 
 /** /experiences page + home spotlight card. Admin-editable (lib/content-schema.ts). Facts only: in development. */
