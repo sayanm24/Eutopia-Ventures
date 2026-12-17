@@ -61,7 +61,7 @@ export function AskAi() {
           </div>
 
           <div>
-            <figure className="rounded-2xl border border-line bg-ink/60 p-5">
+            <figure className="glass rounded-2xl p-5">
               <figcaption className="eyebrow">Prompt</figcaption>
               <p className="mt-3 font-mono text-sm leading-relaxed text-cream/90 select-all">{askAi.prompt}</p>
             </figure>
@@ -77,7 +77,7 @@ export function AskAi() {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={prefill ? undefined : () => onCopyOpen(t.name)}
-                      className="sheen group flex h-12 items-center justify-between gap-2 rounded-full border border-line px-4 text-sm text-cream transition-colors hover:border-gold/60 hover:text-gold-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                      className="sheen group flex h-12 items-center justify-between gap-2 glass rounded-2xl px-4 text-sm text-cream transition-colors duration-300 hover:bg-white/[0.06] hover:text-gold-light hover:outline hover:outline-1 hover:-outline-offset-1 hover:outline-gold/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
                     >
                       <span className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0 text-gold-light">{aiMark(t.name, "size-5")}</span>
