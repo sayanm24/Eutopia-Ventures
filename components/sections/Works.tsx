@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import Image from "next/image";
 import { useRef } from "react";
 import { HiddenTag } from "@/components/ui/HiddenTag";
+import { SakuraFall } from "@/components/ui/SakuraFall";
 import { Headline } from "@/components/sections/Headline";
 import { sectionHeadings, statusLabel, works as defaultWorks, type SectionHeading, type Work } from "@/content/site";
 import type { ShownWork } from "@/lib/visibility-schema";
@@ -154,6 +155,8 @@ function WorkCard({
           )}
         </div>
 
+        {work.id === "anime-expos" && <SakuraFall />}
+
         <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 rounded-[inherit] bg-ink" />
       </motion.article>
     </div>
@@ -199,6 +202,17 @@ function Motif({ id, accent }: { id: string; accent: string }) {
             <path key={i} d={`M200 -10 L${200 + i * 70 - 40} 300 L${200 + i * 70 + 40} 300 Z`} {...common} strokeOpacity={0.18 + (2 - Math.abs(i)) * 0.15} />
           ))}
           <ellipse cx="200" cy="270" rx="150" ry="18" {...common} strokeOpacity={0.5} />
+        </g>
+      )}
+      {id === "anime-expos" && (
+        <g>
+          {[0, 1, 2, 3].map((i) => (
+            <path key={`b${i}`} d={`M${70 + i * 80} 20 v70 l20 -12 l20 12 v-70`} {...common} strokeOpacity={0.25 + (i % 2) * 0.35} />
+          ))}
+          <path d="M40 220 H360" {...common} strokeOpacity={0.6} />
+          {Array.from({ length: 11 }, (_, i) => (
+            <circle key={`c${i}`} cx={50 + i * 30} cy={252 + (i % 2) * 8} r="9" {...common} strokeOpacity={0.3 + (i % 3) * 0.15} />
+          ))}
         </g>
       )}
       {id === "eutopia-chat" && (

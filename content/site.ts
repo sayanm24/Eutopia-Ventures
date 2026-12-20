@@ -196,6 +196,16 @@ export const works: Work[] = [
     image: { src: "/media/works/experiences.png", alt: "EUTOPIA Experiences merch stand in a cinema lobby: T-shirts, figures, keychains and order QR codes", position: "58% 50%" },
   },
   {
+    id: "anime-expos",
+    name: "Anime Conventions and Fandom Expos",
+    oneLiner: "Curated conventions, expos and community gatherings built for anime and pop-culture fans.",
+    tags: [],
+    status: "in-development",
+    year: null,
+    url: null,
+    visual: { from: "#1A0F2E", to: "#4A2370", accent: "#F3D98E" },
+  },
+  {
     id: "eutopia-chat",
     name: "EUTOPIA Chat", // TODO: confirm final name
     oneLiner: "",

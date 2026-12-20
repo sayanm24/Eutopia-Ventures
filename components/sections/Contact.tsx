@@ -86,7 +86,8 @@ export function Contact({ cta = defaultCta, status = site.status }: { cta?: { he
 export function Footer({ founders = defaultFounders, nav = siteNav }: { founders?: Founder[]; nav?: readonly NavItem[] }) {
   const now = useNow(60000);
   return (
-      <footer className="border-t border-line px-4 py-12 sm:px-6">
+      <footer className="px-4 pt-12 pb-4 sm:px-6 sm:pb-6">
+        <div className="hairline frost mx-auto max-w-[1240px] rounded-[2rem] p-7 sm:p-10">
         <div className="mx-auto grid max-w-[1240px] gap-10 md:grid-cols-[1.2fr_1fr_1fr]">
           <div>
             <LogoLockup className="text-base" />
@@ -140,6 +141,7 @@ export function Footer({ founders = defaultFounders, nav = siteNav }: { founders
             © {now ? now.getFullYear() : ""} {site.name}. {site.location}.
           </p>
           <p>Designed and built by the founders.</p>
+        </div>
         </div>
       </footer>
   );

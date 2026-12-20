@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LetsTalkButton } from "@/components/ui/Buttons";
+import { SakuraFall } from "@/components/ui/SakuraFall";
 import { site } from "@/content/site";
 import type { ExperiencesContent, TitleBody } from "@/lib/content-schema";
 
@@ -31,7 +32,9 @@ export function ExperiencesIntro({ content }: { content: Pick<ExperiencesContent
 export function ExperienceBlock({ id, index, block }: { id: "screenings" | "meetups" | "merch"; index: number; block: TitleBody }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="px-4 pt-6 sm:px-6">
-      <div className="hairline mx-auto grid max-w-[1240px] gap-6 rounded-[2rem] tile p-8 sm:grid-cols-[auto_1fr] sm:gap-12 sm:p-12">
+      <div className="hairline relative mx-auto grid max-w-[1240px] gap-6 overflow-hidden rounded-[2rem] tile p-8 sm:grid-cols-[auto_1fr] sm:gap-12 sm:p-12">
+        {/* Card 03 (anime conventions & fandom expos): falling cherry blossoms on hover */}
+        {id === "meetups" && <SakuraFall />}
         <span aria-hidden className="text-foil font-mono text-sm tracking-[0.2em]">
           {String(index).padStart(2, "0")}
         </span>
