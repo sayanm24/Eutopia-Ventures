@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { useId, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type ComponentType, type PointerEvent, type ReactNode } from "react";
 import { E_PATH, LEAF_CUT, LogoMark, U_PATH } from "@/components/brand/Logo";
 import { QrGold } from "@/components/ui/QrTicket";
 import { cardMorse, cardQrUrl, type Founder } from "@/content/site";
@@ -118,25 +118,12 @@ export function BusinessCard({ founders }: { founders: Founder[] }) {
 
           {/* front */}
           <Face transform={`translateZ(${T / 2}px)`}>
-            <span className="absolute inset-0 flex flex-col items-center justify-center">
-              <LogoMark className="w-[27%] drop-shadow-[0_1px_0_rgb(0_0_0/0.8)]" title="" />
-              <span className="biz-foil mt-[3cqw] text-[6.4cqw] leading-none font-black tracking-[0.03em]">EUTOPIA</span>
-              <span className="biz-foil mt-[1.5cqw] pl-[0.34em] text-[3.1cqw] leading-none font-light tracking-[0.34em]">VENTURES</span>
-            </span>
+            <CardFront />
           </Face>
 
           {/* back */}
           <Face transform={`rotateY(180deg) translateZ(${T / 2}px)`}>
-            <Deboss className="absolute top-1/2 left-[6%] w-[43%] -translate-y-1/2" />
-            <span className="absolute inset-y-[9%] right-[6%] flex w-[42%] flex-col items-end justify-between">
-              {founders.map((f) => (
-                <span key={f.id} className="flex w-full flex-col items-end">
-                  <span className="biz-foil text-[4.1cqw] leading-tight font-medium">{f.name}</span>
-                  <Morse code={cardMorse[f.id]} />
-                </span>
-              ))}
-              <QrGold value={cardQrUrl} className="w-[34%]" />
-            </span>
+            <CardBack founders={founders} />
           </Face>
         </motion.span>
       </button>
@@ -147,6 +134,35 @@ export function BusinessCard({ founders }: { founders: Founder[] }) {
         {back ? "Flip to the front" : "Flip to the back"}
       </p>
     </div>
+  );
+}
+
+/** Front artwork. Shared with the loading screen (components/intro). */
+export function CardFront() {
+  return (
+    <span className="absolute inset-0 flex flex-col items-center justify-center">
+      <LogoMark className="w-[27%] drop-shadow-[0_1px_0_rgb(0_0_0/0.8)]" title="" />
+      <span className="biz-foil mt-[3cqw] text-[6.4cqw] leading-none font-black tracking-[0.03em]">EUTOPIA</span>
+      <span className="biz-foil mt-[1.5cqw] pl-[0.34em] text-[3.1cqw] leading-none font-light tracking-[0.34em]">VENTURES</span>
+    </span>
+  );
+}
+
+/** Back artwork. The loading screen passes its own `morse`, which keys the marks in one by one. */
+export function CardBack({ founders, morse: Marks = Morse }: { founders: Founder[]; morse?: ComponentType<{ code: string }> }) {
+  return (
+    <>
+      <Deboss className="absolute top-1/2 left-[6%] w-[43%] -translate-y-1/2" />
+      <span className="absolute inset-y-[9%] right-[6%] flex w-[42%] flex-col items-end justify-between">
+        {founders.map((f) => (
+          <span key={f.id} className="flex w-full flex-col items-end">
+            <span className="biz-foil text-[4.1cqw] leading-tight font-medium">{f.name}</span>
+            <Marks code={cardMorse[f.id]} />
+          </span>
+        ))}
+        <QrGold value={cardQrUrl} className="card-qr w-[34%]" />
+      </span>
+    </>
   );
 }
 
@@ -195,10 +211,8 @@ function Deboss({ className }: { className: string }) {
   );
 }
 
-/** Morse as foil marks: dot = 1 unit, dash = 3, gap 1, digit gap 3. Two rows of five digits. */
-function Morse({ code }: { code: string }) {
-  const id = useId().replace(/:/g, "");
-  if (!code) return null;
+/** Morse layout: dot = 1 unit, dash = 3, gap 1, digit gap 3. Two right-aligned rows of five digits, `W` units wide. */
+export function morseRows(code: string) {
   const digits = code.split(" ");
   const rows = [digits.slice(0, 5), digits.slice(5)].map((row) => {
     let x = 0;
@@ -213,7 +227,15 @@ function Morse({ code }: { code: string }) {
     }
     return { marks, width: x - 3 };
   });
-  const W = 84;
+  // as wide as the longest row, so its first marks are never cut off (five digits can take 107 units)
+  return { rows, W: Math.max(...rows.map((r) => r.width)) };
+}
+
+/** Morse as foil marks. */
+function Morse({ code }: { code: string }) {
+  const id = useId().replace(/:/g, "");
+  if (!code) return null;
+  const { rows, W } = morseRows(code);
   return (
     <svg viewBox={`0 0 ${W} 6.5`} className="mt-[1.4cqw] w-full">
       <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={W} y2="0">

@@ -1,0 +1,776 @@
+/*
+  Loading screen. The card is printed, keyed, written and scanned; then the site opens through the QR code.
+  Everything is timed in beats of --s from the first paint. Change --pace to make all of it faster (0.8) or slower (1.2).
+  Movement is transform and opacity wherever possible, so it stays smooth while the page's scripts start up.
+*/
+
+.intro {
+  --pace: 0.9;
+  --s: calc(1s * var(--pace));
+
+  /* when each step starts, and how long it takes */
+  --print-at: 0.35;
+  --print-for: 1.45;
+  --flip-at: 1.92;
+  --flip-for: 0.76;
+  --morse-at: 2.6;
+  --morse-for: 0.98;
+  --email-at: 3.75;
+  --email-for: 1.05;
+  --qr-at: 4.65;
+  --qr-for: 0.42;
+  --end: 5.15; /* the camera is above the code. Its keyframes below are percentages of this */
+  --sweep: 0.75; /* one pass of the scanning beam */
+
+  /* framing: --far is the card's width in the opening shot, the --z-* are zooms on top of it */
+  --far: min(84vw, 110svh, max(38.75rem, 46vw));
+  --z-print: 1.42;
+  --z-morse: 2.05;
+  --z-email: 2.1;
+  --z-qr: 2.9;
+  --qr: calc(var(--far) * var(--z-qr) * 0.1428); /* the code's size on screen when it is scanned */
+  --k: 1.9; /* the card is laid out this much larger and scaled down, so the close-ups stay sharp */
+  --w: calc(var(--far) * var(--k));
+
+  /* print head: 8 passes over the logo, all sizes in % of the card's width (cqw) */
+  --passes: 8;
+  --pass: calc(var(--print-for) * var(--s) / var(--passes));
+  --band: 3.875cqw;
+  --zone-x: 30cqw;
+  --zone-y: 13cqw;
+  --shuttle: cubic-bezier(0.4, 0, 0.6, 1);
+
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  background: #070707;
+  animation: intro-clock calc((var(--end) + var(--sweep)) * var(--s)) linear both;
+}
+@media (max-width: 40rem) {
+  .intro {
+    --z-print: 1.2;
+    --z-morse: 2.05;
+    --z-email: 2.1;
+    --z-qr: 3.8;
+  }
+}
+
+html[data-intro] {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+html[data-intro] .intro {
+  display: block;
+}
+/* the page's own entrance waits until the site is being revealed */
+html:is([data-intro="on"], [data-intro="live"]) .rise {
+  animation-play-state: paused;
+}
+
+/* Runs until the beam has crossed the code once. JS waits for it, and for the page, before the code counts as read. */
+@keyframes intro-clock {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+
+/* ---------- Camera ---------- */
+.intro-canvas,
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.intro-canvas {
+  visibility: hidden;
+}
+.intro.is-open {
+  background: none;
+}
+.intro.is-open .intro-canvas {
+  visibility: visible;
+}
+.intro-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60vmax 38vmax at 50% 54%, rgb(212 169 79 / 0.2), rgb(150 105 40 / 0.07) 55%, transparent);
+}
+.intro-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 1.75;
+  margin: calc(var(--w) / -3.5) 0 0 calc(var(--w) / -2);
+  container-type: inline-size;
+  perspective: calc(var(--far) * 2.4);
+  animation: intro-lights calc(0.5 * var(--s)) ease-out both;
+}
+@keyframes intro-lights {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.intro-cam,
+.intro-card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+/* scale3d = zoom, translate = the point of the card in the middle of the frame (50% minus its position) */
+.intro-cam {
+  animation: intro-cam calc(var(--end) * var(--s)) linear both;
+}
+@keyframes intro-cam {
+  0% {
+    transform: scale3d(calc(1.05 / var(--k)), calc(1.05 / var(--k)), calc(1.05 / var(--k))) rotateX(50deg) rotateY(-20deg) rotateZ(12deg) translate(0%, 8%);
+    animation-timing-function: cubic-bezier(0.2, 0.55, 0.5, 1);
+  }
+  /* 1.85 s: logo printed */
+  35.9% {
+    transform: scale3d(calc(var(--z-print) / var(--k)), calc(var(--z-print) / var(--k)), calc(var(--z-print) / var(--k))) rotateX(27deg) rotateY(-13deg) rotateZ(4deg) translate(0%, 0%);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.65);
+  }
+  /* 2.2 s: edge on, a step back so the turn has room */
+  42.7% {
+    transform: scale3d(calc(var(--z-print) * 0.9 / var(--k)), calc(var(--z-print) * 0.9 / var(--k)), calc(var(--z-print) * 0.9 / var(--k))) rotateX(20deg) rotateY(-2deg) rotateZ(1deg) translate(-6%, 4%);
+    animation-timing-function: cubic-bezier(0.25, 0.4, 0.2, 1);
+  }
+  /* 2.65 s: the back, close on the phone numbers */
+  51.5% {
+    transform: scale3d(calc(var(--z-morse) / var(--k)), calc(var(--z-morse) / var(--k)), calc(var(--z-morse) / var(--k))) rotateX(14deg) rotateY(15deg) rotateZ(-2deg) translate(-22%, 16%);
+    animation-timing-function: linear;
+  }
+  /* 3.5 s */
+  68% {
+    transform: scale3d(calc(var(--z-morse) * 1.05 / var(--k)), calc(var(--z-morse) * 1.05 / var(--k)), calc(var(--z-morse) * 1.05 / var(--k))) rotateX(11deg) rotateY(10deg) rotateZ(-1.5deg) translate(-22.5%, 14%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  /* 3.95 s: down to the email */
+  76.7% {
+    transform: scale3d(calc(var(--z-email) / var(--k)), calc(var(--z-email) / var(--k)), calc(var(--z-email) / var(--k))) rotateX(18deg) rotateY(-12deg) rotateZ(2deg) translate(23%, -28%);
+    animation-timing-function: linear;
+  }
+  /* 4.6 s */
+  89.3% {
+    transform: scale3d(calc(var(--z-email) * 1.04 / var(--k)), calc(var(--z-email) * 1.04 / var(--k)), calc(var(--z-email) * 1.04 / var(--k))) rotateX(15deg) rotateY(-7deg) rotateZ(1.5deg) translate(20%, -28%);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+  }
+  /* straight above the QR code */
+  100% {
+    transform: scale3d(calc(var(--z-qr) / var(--k)), calc(var(--z-qr) / var(--k)), calc(var(--z-qr) / var(--k))) rotateX(0deg) rotateY(0deg) rotateZ(0deg) translate(-36.86%, -28.5%);
+  }
+}
+
+/* ---------- Card ---------- */
+.intro-card {
+  --thick: 1.3cqw;
+  animation:
+    intro-flip calc(var(--flip-for) * var(--s)) cubic-bezier(0.55, 0, 0.2, 1) calc(var(--flip-at) * var(--s)) both,
+    intro-lift calc(var(--flip-for) * var(--s)) ease-in-out calc(var(--flip-at) * var(--s)) both;
+}
+@keyframes intro-flip {
+  from {
+    transform: rotateY(0deg);
+  }
+  to {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes intro-lift {
+  0%,
+  100% {
+    translate: 0 0 0;
+  }
+  45% {
+    translate: 0 0 7cqw;
+  }
+}
+/* The card's paper (.biz-paper) draws its grain with a live SVG filter, too slow for this many moving layers: same grain, baked. */
+.intro .intro-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / 0.07), transparent 45%, rgb(0 0 0 / 0.35)), url("./paper.webp");
+  background-size: 100% 100%, 56cqw 56cqw;
+  transform: translateZ(calc(var(--thick) / 2));
+  backface-visibility: hidden;
+}
+.intro .intro-face.is-back {
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+}
+.intro-sheet {
+  position: absolute;
+  inset: 0;
+  background: #35332f;
+  /* 0.7 keeps the outer sheets clear of the faces: any closer and Safari draws them through the paper */
+  transform: translateZ(calc(var(--z) * var(--thick) * 0.7));
+}
+
+/* ---------- 1. The logo is printed ---------- */
+/*
+  Three moving windows onto still artwork: the window moves one way and its content the other, by the same amount,
+  so what is inside never shifts. Only transforms move, so none of this repaints.
+*/
+/* 1. blank paper that covers the logo and slides off it, one strip per pass */
+.intro-blank {
+  --y: calc(var(--zone-y) + var(--i) * var(--band));
+  --go: calc(40cqw * var(--dir));
+  position: absolute;
+  top: var(--y);
+  left: var(--zone-x);
+  width: 40cqw;
+  height: calc(var(--band) + 0.25cqw);
+  overflow: hidden;
+  background-color: inherit;
+  background-image: inherit;
+  background-size: 0 0;
+}
+.intro-blank i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--zone-x));
+  width: 100cqw;
+  background-color: inherit;
+  background-image: inherit;
+  background-position: 0 calc(-1 * var(--y));
+  background-size: 100cqw 57.143cqw, 56cqw 56cqw;
+}
+.intro-blank,
+.intro-blank i {
+  animation: intro-slide var(--pass) var(--shuttle) calc(var(--print-at) * var(--s) + var(--i) * var(--pass)) both;
+}
+.intro-blank i {
+  animation-name: intro-slide-back;
+}
+@keyframes intro-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(var(--go));
+  }
+}
+@keyframes intro-slide-back {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-1 * var(--go)));
+  }
+}
+
+/* 2. fresh foil: a white-hot copy of the logo, seen only where the head has just been */
+.intro-fresh {
+  --from: calc(var(--band) * -2);
+  --to: calc(var(--band) * 9);
+  position: absolute;
+  top: var(--zone-y);
+  left: var(--zone-x);
+  width: 40cqw;
+  height: calc(var(--band) * 3);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 75%);
+  mask-image: linear-gradient(transparent, #000 75%);
+  animation: intro-cool calc(var(--pass) * 11) linear calc(var(--print-at) * var(--s)) both;
+}
+.intro-fresh > span {
+  position: absolute;
+  top: calc(-1 * var(--zone-y));
+  left: calc(-1 * var(--zone-x));
+  width: 100cqw;
+  height: 57.143cqw;
+  animation: intro-cool-inner calc(var(--pass) * 11) linear calc(var(--print-at) * var(--s)) both;
+}
+:is(.intro-fresh, .intro-gloss) .biz-foil {
+  background: none;
+  color: #fff6dc;
+}
+:is(.intro-fresh, .intro-gloss) svg > path {
+  fill: #fff6dc;
+}
+@keyframes intro-cool {
+  from {
+    transform: translateY(var(--from));
+  }
+  to {
+    transform: translateY(var(--to));
+  }
+}
+@keyframes intro-cool-inner {
+  from {
+    transform: translateY(calc(-1 * var(--from)));
+  }
+  to {
+    transform: translateY(calc(-1 * var(--to)));
+  }
+}
+
+/* 3. one gloss across the finished logo: the same white-hot copy through a slanted window */
+.intro-gloss {
+  position: absolute;
+  top: var(--zone-y);
+  left: var(--zone-x);
+  width: 11cqw;
+  height: 32cqw;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45% 60%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 45% 60%, transparent);
+  animation: intro-gloss calc(0.7 * var(--s)) cubic-bezier(0.4, 0, 0.6, 1) calc((var(--flip-at) - 0.3) * var(--s)) both;
+}
+.intro-gloss > span {
+  position: absolute;
+  top: calc(-1 * var(--zone-y));
+  left: calc(-1 * var(--zone-x));
+  width: 100cqw;
+  height: 57.143cqw;
+  transform-origin: calc(var(--zone-x) + 5.5cqw) calc(var(--zone-y) + 16cqw);
+  animation: intro-gloss-still calc(0.7 * var(--s)) cubic-bezier(0.4, 0, 0.6, 1) calc((var(--flip-at) - 0.3) * var(--s)) both;
+}
+@keyframes intro-gloss {
+  from {
+    transform: translateX(-18cqw) skewX(-20deg);
+  }
+  to {
+    transform: translateX(48cqw) skewX(-20deg);
+  }
+}
+@keyframes intro-gloss-still {
+  from {
+    transform: skewX(20deg) translateX(18cqw);
+  }
+  to {
+    transform: skewX(20deg) translateX(-48cqw);
+  }
+}
+
+/* the machine: a rail that feeds down the card and a head that shuttles along it */
+.intro-gantry {
+  position: absolute;
+  top: calc(var(--zone-y) + var(--band) / 2);
+  left: 0;
+  width: 100%;
+  height: 0;
+  transform-style: preserve-3d;
+  animation:
+    intro-gantry-in calc(0.38 * var(--s)) cubic-bezier(0.2, 0.7, 0.3, 1) both,
+    intro-gantry-out calc(0.27 * var(--s)) cubic-bezier(0.45, 0, 0.9, 0.7) calc((var(--print-at) + var(--print-for)) * var(--s)) forwards;
+}
+@keyframes intro-gantry-in {
+  from {
+    transform: translate3d(0, -46cqw, 9cqw);
+  }
+  to {
+    transform: translate3d(0, 0, 2.6cqw);
+  }
+}
+@keyframes intro-gantry-out {
+  from {
+    transform: translate3d(0, 0, 2.6cqw);
+  }
+  to {
+    transform: translate3d(0, 85cqw, 9cqw);
+  }
+}
+.intro-rail,
+.intro-head,
+.intro-heat {
+  animation: intro-feed calc(var(--print-for) * var(--s)) ease-in-out calc(var(--print-at) * var(--s)) both;
+}
+@keyframes intro-feed {
+  0%,
+  10.9% {
+    translate: 0 0;
+  }
+  14.1%,
+  23.4% {
+    translate: 0 var(--band);
+  }
+  26.6%,
+  35.9% {
+    translate: 0 calc(var(--band) * 2);
+  }
+  39.1%,
+  48.4% {
+    translate: 0 calc(var(--band) * 3);
+  }
+  51.6%,
+  60.9% {
+    translate: 0 calc(var(--band) * 4);
+  }
+  64.1%,
+  73.4% {
+    translate: 0 calc(var(--band) * 5);
+  }
+  76.6%,
+  85.9% {
+    translate: 0 calc(var(--band) * 6);
+  }
+  89.1%,
+  100% {
+    translate: 0 calc(var(--band) * 7);
+  }
+}
+@keyframes intro-shuttle {
+  from {
+    transform: translateX(-20cqw);
+  }
+  to {
+    transform: translateX(20cqw);
+  }
+}
+.intro-rail {
+  position: absolute;
+  top: 3cqw;
+  right: -9cqw;
+  left: -9cqw;
+  height: 3cqw;
+  border-radius: 0.6cqw;
+  background:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.13) 0 0.14cqw, transparent 0.14cqw 0.7cqw) 0 62% / 100% 0.55cqw no-repeat,
+    linear-gradient(#0a0a0b, #0a0a0b) 0 62% / 100% 0.85cqw no-repeat,
+    linear-gradient(#8b8b91, #44444a 9%, #2b2b2f 34%, #1b1b1e 70%, #0b0b0c);
+  box-shadow: 0 3cqw 2.4cqw rgb(0 0 0 / 0.6);
+}
+.intro-head {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+.intro-head i {
+  position: absolute;
+  top: -2.5cqw;
+  left: -5.2cqw;
+  width: 10.4cqw;
+  height: 9.6cqw;
+  border-radius: 1.1cqw;
+  background:
+    radial-gradient(circle at 12% 88%, #0b0b0c 0 0.26cqw, #6d6d73 0.28cqw 0.42cqw, transparent 0.46cqw),
+    radial-gradient(circle at 88% 88%, #0b0b0c 0 0.26cqw, #6d6d73 0.28cqw 0.42cqw, transparent 0.46cqw),
+    linear-gradient(#0c0c0d, #0c0c0d) 50% 78% / 58% 0.2cqw no-repeat,
+    linear-gradient(#0c0c0d, #0c0c0d) 50% 85% / 58% 0.2cqw no-repeat,
+    linear-gradient(158deg, #7c7c83, #3d3d43 18%, #26262a 52%, #131315);
+  box-shadow:
+    inset 0 0.16cqw 0 rgb(255 255 255 / 0.35),
+    inset 0 -0.3cqw 0.6cqw rgb(0 0 0 / 0.7),
+    0 3cqw 2.6cqw rgb(0 0 0 / 0.6);
+  animation: intro-shuttle var(--pass) var(--shuttle) calc(var(--print-at) * var(--s)) var(--passes) alternate both;
+}
+/* the slot over the print line, lit from the hot foil under it */
+.intro-head i::before {
+  content: "";
+  position: absolute;
+  top: 1.7cqw;
+  left: 14%;
+  width: 72%;
+  height: 1.5cqw;
+  border-radius: 0.75cqw;
+  background: linear-gradient(90deg, #b98d3c, #fff6dc 28% 72%, #b98d3c);
+  box-shadow:
+    0 0 0 0.24cqw #0b0b0c,
+    0 0 2.2cqw 0.5cqw rgb(255 205 110 / 0.55);
+}
+/* its light on the paper */
+.intro-heat {
+  position: absolute;
+  top: calc(var(--zone-y) + var(--band) / 2);
+  left: 50%;
+  mix-blend-mode: screen;
+}
+.intro-heat i {
+  position: absolute;
+  width: 34cqw;
+  height: 22cqw;
+  margin: -11cqw 0 0 -17cqw;
+  background: radial-gradient(closest-side, rgb(255 236 190 / 0.95), rgb(255 200 100 / 0.42) 34%, rgb(212 150 60 / 0.13) 62%, transparent);
+  animation:
+    intro-shuttle var(--pass) var(--shuttle) calc(var(--print-at) * var(--s)) var(--passes) alternate both,
+    intro-heat calc((var(--print-for) + 0.2) * var(--s)) linear calc((var(--print-at) - 0.1) * var(--s)) both;
+}
+@keyframes intro-heat {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  7%,
+  90% {
+    opacity: 1;
+  }
+}
+
+/* ---------- 2. Both numbers are keyed in Morse ---------- */
+.intro-morse {
+  --unit: calc(var(--morse-for) * var(--s) / var(--units));
+  overflow: visible;
+}
+.intro-morse rect {
+  animation: intro-key 1ms linear calc(var(--morse-at) * var(--s) + var(--u) * var(--unit)) both;
+}
+@keyframes intro-key {
+  from {
+    fill-opacity: 0;
+  }
+  to {
+    fill-opacity: 1;
+  }
+}
+.intro-morse circle {
+  opacity: 0;
+  animation: intro-travel calc(var(--n) * var(--unit)) linear calc(var(--morse-at) * var(--s) + var(--u) * var(--unit)) forwards;
+}
+@keyframes intro-travel {
+  from {
+    transform: translateX(var(--from));
+    opacity: 1;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(var(--to));
+    opacity: 0;
+  }
+}
+
+/* ---------- 3. The email is written ---------- */
+.intro-email {
+  position: absolute;
+  bottom: 8.2%;
+  left: 6%;
+  width: 43%;
+  overflow: visible;
+}
+.intro-email path {
+  stroke-dasharray: 1 3;
+  stroke-dashoffset: 1.02;
+  animation: intro-write calc(var(--len) * var(--email-for) * var(--s)) linear calc((var(--email-at) + var(--at) * var(--email-for)) * var(--s)) forwards;
+}
+@keyframes intro-write {
+  from {
+    stroke-dashoffset: 1.02;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.intro-email circle {
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: intro-journey calc(var(--email-for) * var(--s)) linear calc(var(--email-at) * var(--s)) forwards;
+}
+@keyframes intro-journey {
+  from {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  99% {
+    opacity: 1;
+  }
+  to {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* ---------- 4. The code appears row by row, then is scanned ---------- */
+.intro .card-qr > span {
+  display: none; /* its blend-mode gloss would redraw the whole face every frame */
+}
+.intro .card-qr {
+  animation: intro-rows calc(var(--qr-for) * var(--s)) steps(41) calc(var(--qr-at) * var(--s)) both;
+}
+@keyframes intro-rows {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+/* Scanning is CSS too, so on a slow connection the beam keeps going until the page is ready. */
+.intro-finder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--qr) * 1.2);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: intro-aim calc(0.4 * var(--s)) cubic-bezier(0.22, 1, 0.36, 1) calc((var(--end) - 0.12) * var(--s)) both;
+}
+@keyframes intro-aim {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+.intro:is([data-step="found"], [data-step="enter"]) .intro-finder {
+  animation: intro-lock 0.3s cubic-bezier(0.3, 1.9, 0.5, 1) both;
+}
+@keyframes intro-lock {
+  from {
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  to {
+    transform: translate(-50%, -50%);
+  }
+}
+.intro-finder i {
+  position: absolute;
+  width: 20%;
+  height: 20%;
+  border: solid #fff6dc;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 0.9rem;
+}
+.intro-finder i:nth-child(2) {
+  right: 0;
+  rotate: 90deg;
+}
+.intro-finder i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  rotate: 180deg;
+}
+.intro-finder i:nth-child(4) {
+  bottom: 0;
+  rotate: 270deg;
+}
+.intro-beam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--qr);
+  aspect-ratio: 1;
+  margin: calc(var(--qr) / -2) 0 0 calc(var(--qr) / -2);
+  overflow: hidden;
+  border-radius: 4%;
+}
+.intro-beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-bottom: 3px solid #fffdf4;
+  background: linear-gradient(transparent 55%, rgb(255 224 150 / 0.62));
+  transform: translateY(-101%);
+  animation: intro-sweep calc(var(--sweep) * var(--s)) cubic-bezier(0.45, 0, 0.55, 1) calc(var(--end) * var(--s)) infinite;
+}
+.intro:not([data-step="write"]) .intro-beam::before {
+  animation: none;
+}
+@keyframes intro-sweep {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(1%);
+  }
+}
+/* read: one blink of light over the code */
+.intro-beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff6dc;
+  opacity: 0;
+}
+.intro[data-step="found"] .intro-beam::after {
+  animation: intro-blink 0.36s ease-out;
+}
+@keyframes intro-blink {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.intro-link {
+  position: absolute;
+  top: calc(50% + var(--qr) * 0.6 + 1.5rem);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 99px;
+  background: linear-gradient(115deg, #d4a94f, #fbe9b4 52%, #d4a94f);
+  padding: 0.625rem 1.125rem 0.625rem 0.875rem;
+  color: #14110a;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 0.75rem) scale(0.86);
+  transition:
+    opacity 0.12s linear,
+    transform 0.34s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.intro-link svg {
+  width: 1.125rem;
+}
+.intro[data-step="found"] .intro-link {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* ---------- Way out ---------- */
+.intro-skip {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  cursor: pointer;
+  border-radius: 99px;
+  color: var(--color-muted);
+  animation: intro-lights 0.4s linear 0.8s both;
+  transition: color 0.2s;
+}
+.intro-skip:hover,
+.intro-skip:focus-visible {
+  color: var(--color-cream);
+}
+.intro-skip:focus-visible {
+  outline: 2px solid var(--color-gold);
+}
+.intro[data-step="enter"] .intro-skip {
+  visibility: hidden;
+}
+.intro[data-step="leave"] {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+/* Reduced motion: the finished card, still, then a fade into the site. */
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro *,
+  .intro *::before,
+  .intro *::after {
+    animation: none !important;
+  }
+  .intro-cam {
+    transform: scale3d(calc(1 / var(--k)), calc(1 / var(--k)), calc(1 / var(--k)));
+  }
+  .intro :is(.intro-blank, .intro-fresh, .intro-heat, .intro-gloss, .intro-gantry, .intro-finder, .intro-beam, .intro-link) {
+    display: none;
+  }
+  .intro[data-step="leave"] {
+    transition-duration: 0.3s !important;
+  }
+}

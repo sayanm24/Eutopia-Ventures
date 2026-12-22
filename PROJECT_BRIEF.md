@@ -10,6 +10,7 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 - `content/site.ts`: ALL editable content
 - `app/page.tsx` + `components/sections/*`: one file per section · `components/hero/StudioScene.tsx`: hero video + story (`studioStory`)
 - `components/booking/*`, `app/book`, `app/api/bookings/*`, `lib/{slots,db,email,ics,calendar}.ts`: Let's talk flow
+- `components/intro/*`: loading screen on `/`. `intro.css` = timing, camera, `--pace` (speed) · `fly-through.ts` = QR opens into the site · `state.ts` = once per tab, `/?intro` replays, `useIntroDone()` holds popups back
 - `app/admin/*`, `app/api/admin/*`, `lib/auth.ts`: admin · `proxy.ts` (= middleware): admin guard + maintenance gate
 - `firestore.rules`, `firestore.indexes.json`, `firebase.json` · `lib/firebase/{client,admin}.ts` · `scripts/*.mjs` · `tests/*.test.ts`
 
@@ -22,6 +23,7 @@ Next.js 16.5 (App Router) · TypeScript · Tailwind 4 · Framer Motion · Fireba
 - [x] 12-10/11: work cards use real images (`Work.image`); /experiences merch photo (`ExperiencesShowcase`; Marvel branding flagged); desktop pane glass = one sticky layer (`layout/PaneGlass.tsx`, `layout/edge.ts`), phones keep `.screen`.
 - [x] 12-18: hero video → rainy-night version (SkyHaze 0 s, Experiences 10.5 s, Portfolio 21 s).
 - [x] 12-21: domain eutopiaventures.cv in Vercel (apex 308 → www; DNS at registrar). Work card `anime-expos` (3rd in works) + /experiences card 03 (`meetups`, retitled in admin). Hover → cherry blossoms (`ui/SakuraFall.tsx`). Click → `anime/WisteriaScene.tsx` (lazy via `WisteriaTrigger.tsx`): static wide shot, no zoom; boy's haori/trousers/hair/earrings wind-warped in shader via `tanjiro-far-mask.png` (R haori, G trousers, B hair; earrings by hook coords); petals spawn under the canopies and settle on the ground. Assets in public/media/anime. Demon Slayer art: copyright risk flagged.
+- [x] 12-23: loading screen: card printed, both numbers keyed in Morse, email written, QR scanned (waits for page load, max 8 s), camera flies through the QR into the site. Card artwork shared via `CardFront`/`CardBack`. Card Morse fix (first dashes were cut off). The email line is only on the loader's card so far.
 - Out of scope (user decision): founder bios, SeatSight/Navina.
 
 ## Next steps
@@ -39,4 +41,5 @@ Set NEXT_PUBLIC_SITE_URL=https://www.eutopiaventures.cv before deploy (card QR).
 - Fonts: Fontshare FFL (not inside Portfolio Maker); Nexa Serif is a TRIAL build: buy web licence before deploy.
 - Screenshots: puppeteer-core + Chrome (`--use-angle=swiftshader`); Git Bash: MSYS_NO_PATHCONV=1, C:/ paths; heredocs eat backslashes → Write tool.
 - three.js: lazy `import("three")`; clamp rAF dt with `Math.max(0, …)`; respect reduced motion.
+- CSS 3D: no walls at exactly 90° in a perspective scene (Chrome drops the card faces) and no planes almost touching (Safari shows the wrong one). The loader's card thickness is stacked sheets.
 - SVG: `transform-box: fill-box` only on animated classes. Vercel: Node >=22.12 (firebase-admin ESM).

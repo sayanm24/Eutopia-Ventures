@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "framer-motion";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useIntroDone } from "@/components/intro/state";
 import type { Announcement as A } from "@/lib/content-schema";
 import { AnnounceActions } from "./TopBanner";
 
@@ -46,7 +47,8 @@ export function GiftPopup({ a, email }: { a: A; email: string }) {
   const stored = useSyncExternalStore(noop, () => readClosed(key), () => true);
   const [closed, setClosed] = useState(false);
   const [phase, setPhase] = useState<Phase>("wrapped");
-  const show = !stored && !closed;
+  const introDone = useIntroDone(); // never on top of (or under) the loading screen
+  const show = introDone && !stored && !closed;
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const giftRef = useRef<HTMLButtonElement>(null);

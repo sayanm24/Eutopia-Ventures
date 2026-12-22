@@ -1,4 +1,5 @@
 import { Announcement } from "@/components/announce/Announcement";
+import { Intro } from "@/components/intro/Intro";
 import { Screen } from "@/components/layout/Screen";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { AskAi } from "@/components/sections/AskAi";
@@ -36,6 +37,7 @@ export async function HomeView({ preview }: { preview: boolean }) {
 
   return (
     <>
+      <Intro founders={c.founders} email={site.email} />
       <Announcement a={c.announcement} email={site.email} />
       <Sidebar nav={nav} status={status} />
       <Screen>

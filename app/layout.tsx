@@ -54,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning // the loading screen sets data-intro here before React loads
       className={`${nexaSerif.variable} ${satoshi.variable} ${jetbrains.variable} antialiased`}
     >
       <body className="min-h-dvh overflow-x-clip">
