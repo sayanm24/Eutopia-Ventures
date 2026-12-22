@@ -204,6 +204,7 @@ export const works: Work[] = [
     year: null,
     url: null,
     visual: { from: "#1A0F2E", to: "#4A2370", accent: "#F3D98E" },
+    image: { src: "/media/anime/wisteria-main.webp", alt: "A boy with two swords stands on a moonlit path between glowing purple wisteria trees", position: "50% 55%" },
   },
   {
     id: "eutopia-chat",

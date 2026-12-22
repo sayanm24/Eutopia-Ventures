@@ -402,8 +402,8 @@ body::before {
 .pane-water,
 .pane-blur {
   --pane-w: 40px; /* W in PaneGlass.tsx: room left of the pane for the bulge */
-  --bh: 110px; /* water band, left and right (BH in PaneGlass.tsx) */
-  --bv: 72px; /* water band, top and bottom (BV): under OVER (80px), so it stays off screen mid-scroll */
+  --bh: 56px; /* water band, left and right (BH in PaneGlass.tsx) */
+  --bv: 40px; /* water band, top and bottom (BV): under OVER (80px), so it stays off screen mid-scroll */
 }
 .pane-water-photo {
   position: absolute;

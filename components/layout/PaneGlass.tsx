@@ -12,12 +12,12 @@ const OVER = 80; // the glass runs this far past the top and bottom of the viewp
 
 /* The water lens along the edges. Like the rim of a drop of water, it MAGNIFIES what is behind it: each point
    in the band shows the photo from a little further in, d = D * (1 - t)², t = 0 at the edge, 1 at the band's
-   end. Sampling rate 1 - 2D/B at the edge: about 2.9x left/right, 3x top/bottom, easing to 1x. Keep BH and BV
+   end. Sampling rate 1 - 2D/B at the edge: about 2.8x left/right and top/bottom, easing to 1x. Keep BH and BV
    in step with --bh / --bv in globals.css. BV stays under OVER, so mid-scroll the top band is off screen. */
-const BH = 110;
-const BV = 72;
-const DH = 36;
-const DV = 24;
+const BH = 56;
+const BV = 40;
+const DH = 18;
+const DV = 13;
 const S = 80; // displacement scale: a map value of 0..255 moves -S/2..+S/2 px
 const lensStops = (d: number, channel: "r" | "g") =>
   [0, 0.2, 0.4, 0.6, 0.8, 1]
@@ -180,7 +180,7 @@ export function PaneGlass() {
             <feColorMatrix in="dr" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
             <feColorMatrix in="dgb" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
             <feComposite in="r" in2="gb" operator="arithmetic" k2="1" k3="1" />
-            <feGaussianBlur stdDeviation="0.4" />
+            <feGaussianBlur stdDeviation="2.5" />
           </filter>
         </svg>
       )}

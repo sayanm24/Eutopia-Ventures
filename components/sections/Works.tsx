@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import Image from "next/image";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
+import { WisteriaButton, WisteriaTrigger } from "@/components/anime/WisteriaTrigger";
 import { HiddenTag } from "@/components/ui/HiddenTag";
 import { SakuraFall } from "@/components/ui/SakuraFall";
 import { Headline } from "@/components/sections/Headline";
@@ -75,6 +76,7 @@ function WorkCard({
         aria-labelledby={`work-${work.id}`}
         className="hairline relative grid overflow-hidden rounded-[2rem] tile-solid shadow-[0_-20px_60px_-30px_rgba(0,0,0,0.9)] md:min-h-[min(68vh,560px)] md:grid-cols-[1fr_1.15fr]"
       >
+        <Wrap work={work}>
         {/* Text side */}
         <div className="flex flex-col p-6 sm:p-9 md:p-11">
           <div className="flex items-center justify-between gap-4">
@@ -118,6 +120,8 @@ function WorkCard({
                 </span>
                 {!work.url.startsWith("/") && <span className="sr-only">(opens in a new tab)</span>}
               </a>
+            ) : work.id === "anime-expos" ? (
+              <WisteriaButton />
             ) : (
               <span className="text-sm text-muted">Not public yet</span>
             )}
@@ -154,6 +158,7 @@ function WorkCard({
             </>
           )}
         </div>
+        </Wrap>
 
         {work.id === "anime-expos" && <SakuraFall />}
 
@@ -161,6 +166,11 @@ function WorkCard({
       </motion.article>
     </div>
   );
+}
+
+/** Anime card: the whole card opens the wisteria scene. `contents` keeps the article's grid intact. */
+function Wrap({ work, children }: { work: ShownWork; children: ReactNode }) {
+  return work.id === "anime-expos" ? <WisteriaTrigger className="contents">{children}</WisteriaTrigger> : <>{children}</>;
 }
 
 function StatusPill({ status }: { status: Work["status"] }) {
