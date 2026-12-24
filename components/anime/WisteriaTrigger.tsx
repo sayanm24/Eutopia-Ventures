@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
-const WisteriaScene = dynamic(() => import("./WisteriaScene"), { ssr: false });
+const NightGateScene = dynamic(() => import("./NightGateScene"), { ssr: false });
 
 const OpenCtx = createContext<((from?: HTMLElement | null) => void) | null>(null);
 
-/** Wrapper: clicking anywhere inside (except other links/buttons) opens the wisteria scene. */
+/** Wrapper: clicking anywhere inside (except other links/buttons) opens the night gate scene. */
 export function WisteriaTrigger({ children, className = "" }: { children: ReactNode; className?: string }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
@@ -36,7 +36,7 @@ export function WisteriaTrigger({ children, className = "" }: { children: ReactN
       >
         {children}
       </div>
-      {open && <WisteriaScene onClose={close} />}
+      {open && <NightGateScene onClose={close} />}
     </OpenCtx.Provider>
   );
 }
